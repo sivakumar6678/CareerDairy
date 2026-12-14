@@ -1,6 +1,6 @@
 # Build evidence — Milestone 1
 
-Status: implementation and test source present. Production build and offline acceptance remain blocked by dependency installation in this environment. Milestone 1 remains open for verification. No later milestone work was started.
+Status: production build succeeded. All eight Vitest cases and both Playwright browser scenarios passed. The current end-to-end command exits successfully after both scenarios. No later milestone work was started.
 
 | Field | Observed record |
 | --- | --- |
@@ -26,6 +26,18 @@ Status: implementation and test source present. Production build and offline acc
 
 Run `npm install`, commit the resulting lockfile after verification, then run `npm test`, `npm run build`, `npx playwright install chromium` and `npm run test:e2e`. Capture actual output and manually check browser install UI if available. Local use of `npm run preview` exercises the production service worker at a trustworthy loopback origin. No Vercel deployment was performed in Build Milestone 1.
 
+## Windows build troubleshooting
+
+After the owner installed dependencies, `npm run typecheck` passed. Direct load probes confirmed Windows Application Control blocked the native Rollup module, while Tailwind Oxide, Lightning CSS and esbuild loaded. Both `npm test` and `npm run build` reproduced the Rollup failure. Added a root npm alias and override for Rollup's platform-independent Node build at the same version. A plain npm install reported up to date but retained the native Rollup tarball in the lockfile. The explicit alias install attempted to resolve the replacement and stopped at registry DNS. Lockfile refresh and runtime verification remain pending. [Rollup migration guide](https://rollupjs.org/migration/#general-changes)
+
 ## Remaining scope boundary
+
+### Preview port and teardown follow-up
+
+The suite previously launched an npm preview subprocess on fixed port 4173. A busy port blocked startup, and a Windows run hung during subprocess teardown. The Playwright worker now starts Vite preview in-process, uses an OS-selected loopback port by default, and closes the server in its fixture teardown. The explicit port override remains supported. `npm run test:e2e` built the production PWA, passed both browser scenarios and exited with code 0. A separate browser run with port 4173 occupied also passed both scenarios and exited with code 0.
+
+### Browser verification follow-up
+
+The installed Rollup package resolved to `@rollup/wasm-node`. `npm test` exited successfully with 8 cases. `npm run test:e2e` built the production bundle and generated its service worker. Windows rejected Playwright's downloaded browser in the owner run and the installed Edge trial did not launch in this workspace. Installed Chrome launched and exposed two separate issues. Workbox needed `clientsClaim` for the first active worker to control the open tab, and the mobile spec needed a role-based category locator and a wait for the saved entry before reloading. With these changes, `npm exec -- playwright test --global-timeout=60000` on port 4189 reported both scenarios passing (1.7s and 851ms). No successful process exit was observed after those case results.
 
 Milestone 2 owns calendar, richer discovery, analytics and skill journeys/map. Milestone 3 owns encrypted backups, restore, selective summaries and sharing. Current local records are subject to normal browser-origin storage and are not encrypted by CareerDiary.

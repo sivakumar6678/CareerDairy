@@ -29,6 +29,7 @@ export default defineConfig({
         globPatterns: ['**/*.{html,js,css,png,webmanifest}'],
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
+        clientsClaim: true,
         inlineWorkboxRuntime: true,
       },
     }),

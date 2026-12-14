@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 test('production app reopens offline and supports create, edit and delete without content egress', async ({ context, page, baseURL }) => {
   const requests: { url: string; body: string | null }[] = []
@@ -63,7 +63,7 @@ test('mobile profile and rich journal fields survive reload', async ({ page }) =
   await expect(page.getByRole('heading', { name: 'Welcome to CareerDiary' })).toHaveCount(0)
   await page.getByRole('button', { name: 'New entry' }).click()
   await page.getByLabel('Title').fill('Fictional skill practice')
-  await page.getByLabel('Category', { exact: true }).selectOption('')
+  await page.getByRole('combobox', { name: 'Category', exact: true }).selectOption({ label: 'Create a category' })
   await page.getByLabel('Category name').fill('Practice log')
   await page.getByText('Contribution, skills and evidence').click()
   await page.getByLabel('Duration in minutes').fill('35')
@@ -73,6 +73,7 @@ test('mobile profile and rich journal fields survive reload', async ({ page }) =
   await page.getByLabel('Evidence label 1').fill('Public example')
   await page.getByLabel('Evidence URL 1').fill('https://example.test/reference')
   await page.getByRole('button', { name: 'Save entry' }).click()
+  await expect(page.getByRole('button', { name: 'Fictional skill practice' })).toBeVisible()
   await page.reload()
   await page.getByRole('button', { name: 'Fictional skill practice' }).click()
   const detail = page.getByRole('dialog')
