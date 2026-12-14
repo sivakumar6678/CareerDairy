@@ -2,7 +2,7 @@
 
 CareerDiary is a privacy-first professional memory and career intelligence platform. It helps students, recent graduates and, over time, working professionals record, understand, preserve and selectively share their professional journeys. The approved platform is an installable PWA that works offline after setup and keeps diary content on the device by default.
 
-Stages 01 and 02 are approved. CareerDiary includes a local journal, growth dashboard, activity calendar and heatmap, skills workspace, knowledge map, goal milestones, local search, encrypted backup and restore, professional sharing and Career Wrapped. See the [Build evidence](evidence/build/milestone-3.md), [metric definitions](docs/build/career-intelligence.md) and [ownership guide](docs/build/data-ownership.md).
+CareerDiary includes a local journal, growth dashboard, activity calendar and heatmap, skills workspace, knowledge map, goal milestones, local search, encrypted backup and restore, professional sharing and Career Wrapped. See the [Build evidence](evidence/build/milestone-3.md), [metric definitions](docs/build/career-intelligence.md), [ownership guide](docs/build/data-ownership.md) and [Stage 04 test report](docs/test/report.md).
 
 ## Run locally
 
