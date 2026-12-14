@@ -55,6 +55,6 @@ test('relationships are directional where applicable and workspace deletion clea
     await backups.clearWorkspace()
     const actual = await backups.snapshot()
     expect(actual).toEqual({ ...empty, categories: [...initialCategories].sort((a, b) => a.id.localeCompare(b.id)) })
-    expect(await db.settings.get('local')).toBeUndefined()
+    expect(await db.settings.get('local')).toEqual({ id: 'local', workspaceEpoch: expect.any(String) })
   } finally { await db.delete() }
 })

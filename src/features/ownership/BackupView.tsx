@@ -58,11 +58,12 @@ export function BackupView({ data }: { data: Snapshot }) {
     void perform('Encrypting backup…', async () => {
       if (password !== confirm) throw new JournalError('Passwords do not match.')
       const output = await encryptBackup(preview, password)
+      await backups.checkWorkspace(data.settings?.workspaceEpoch)
       downloadText(output, 'careerdiary-' + preview.exportedAt.slice(0, 10) + '.careerdiary', 'application/json')
       setPreview(undefined); setPreviewDetails(false)
       try {
         await backups.recordExport({ id: preview.backupId, createdAt: preview.exportedAt, scope: scope.full ? 'full' : 'selective',
-          schemaVersion: preview.schemaVersion, entries: preview.entries.length })
+          schemaVersion: preview.schemaVersion, entries: preview.entries.length }, data.settings?.workspaceEpoch)
         setNotice('Encrypted download requested. Keep the file and its password somewhere you can recover them.')
       } catch { setNotice('Encrypted download requested. Local backup history could not be updated.') }
     }).finally(() => { setPassword(''); setConfirm('') })
@@ -89,7 +90,7 @@ export function BackupView({ data }: { data: Snapshot }) {
   function apply() {
     if (!incoming || !plan || !approved || plan.error) return
     void perform('Restoring in one transaction…', async () => {
-      const result = await backups.restore(incoming, choices, plan.source)
+      const result = await backups.restore(incoming, choices, plan.source, data.settings?.workspaceEpoch)
       setReport(result); setIncoming(undefined); setLocal(undefined); setChoices({}); setApproved(false)
     })
   }

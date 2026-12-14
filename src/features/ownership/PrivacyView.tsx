@@ -9,7 +9,7 @@ export function backupDue(settings?: Settings) {
   return !settings.lastBackupAt || Date.now() - Date.parse(settings.lastBackupAt) >= settings.backupReminderDays * 86_400_000
 }
 
-export function PrivacyView({ settings }: { settings?: Settings }) {
+export function PrivacyView({ settings, onDeleted }: { settings?: Settings; onDeleted: () => void }) {
   const [estimate, setEstimate] = useState<string>()
   const [notice, setNotice] = useState('')
   const [confirm, setConfirm] = useState('')
@@ -36,7 +36,7 @@ export function PrivacyView({ settings }: { settings?: Settings }) {
     try {
       await backups.clearWorkspace()
       setDeleting(false); setConfirm('')
-      setNotice('Diary records, profile, goals and local preferences were deleted.')
+      onDeleted()
     } catch (failure) { setError(displayError(failure)) }
     finally { setBusy(false) }
   }

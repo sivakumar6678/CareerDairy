@@ -8,7 +8,7 @@ interface InstallPrompt extends Event {
 export function usePwa() {
   const [ready, setReady] = useState(false)
   const [installPrompt, setInstallPrompt] = useState<InstallPrompt>()
-  const { needRefresh: [updateAvailable], updateServiceWorker } = useRegisterSW({
+  const { needRefresh: [updateAvailable] } = useRegisterSW({
     onOfflineReady() {
       setReady(Boolean(navigator.serviceWorker?.controller))
     },
@@ -36,6 +36,30 @@ export function usePwa() {
     if (!installPrompt) return
     setInstallPrompt(undefined)
     await installPrompt.prompt()
+  }
+  async function updateServiceWorker() {
+    const workers = navigator.serviceWorker
+    const waiting = (await workers.getRegistration())?.waiting
+    if (!waiting) throw new Error('No update is waiting.')
+    const previous = workers.controller
+    await new Promise<void>((resolve, reject) => {
+      const changed = () => {
+        if (!workers.controller || workers.controller === previous) return
+        cleanup()
+        resolve()
+      }
+      const timer = window.setTimeout(() => {
+        cleanup()
+        reject(new Error('The updated worker did not take control.'))
+      }, 10_000)
+      function cleanup() {
+        window.clearTimeout(timer)
+        workers.removeEventListener('controllerchange', changed)
+      }
+      workers.addEventListener('controllerchange', changed)
+      waiting.postMessage({ type: 'SKIP_WAITING' })
+    })
+    window.location.reload()
   }
   return { ready, updateAvailable, updateServiceWorker, canInstall: Boolean(installPrompt), install }
 }

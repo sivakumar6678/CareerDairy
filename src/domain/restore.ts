@@ -34,7 +34,7 @@ export function planRestore(existing: WorkspaceData, incoming: BackupPayload, ch
   const title = (row: WorkspaceRow, table: WorkspaceTable) => 'title' in row ? row.title : 'label' in row ? row.label :
     'displayName' in row ? row.displayName || 'Local profile' : table === 'entrySkills' ? 'Skill association' : 'Record relationship'
 
-  function compare(table: WorkspaceTable, original: WorkspaceRow, row: WorkspaceRow, dependencyBlocked = false, hardConflict = false) {
+  function compare(table: WorkspaceTable, original: WorkspaceRow, row: WorkspaceRow, dependencyBlocked = false, hardConflict?: string) {
     const key = identity(table, original)
     const current = maps[table].get(rowKey(row))
     const same = current && sameRow(current, row)
@@ -44,7 +44,7 @@ export function planRestore(existing: WorkspaceData, incoming: BackupPayload, ch
     let detail: string | undefined
     if (hardConflict || dependencyBlocked) {
       action = 'blocked'
-      detail = hardConflict ? 'The ID and name match different local records.' : 'A related incoming record is blocked or was skipped.'
+      detail = hardConflict ?? 'A related incoming record is blocked or was skipped.'
     } else if (same) action = 'duplicate'
     else if (!current) action = 'add'
     else if (choice === 'import') action = 'update'
@@ -87,14 +87,19 @@ export function planRestore(existing: WorkspaceData, incoming: BackupPayload, ch
       const local = localRows.get(target)
       const mappedRow = { ...row, id: target }
       if (table === 'categories' && local && 'builtIn' in local && 'builtIn' in mappedRow) mappedRow.builtIn = local.builtIn
-      compare(table, row, mappedRow, false, ambiguous)
+      compare(table, row, mappedRow, false, ambiguous ? 'The ID and name do not safely identify one local record.' : undefined)
     }
   }
   for (const row of incoming.entries) compare('entries', row, { ...row, categoryId: categoryMap.get(row.categoryId)! }, isBlocked('categories', row.categoryId))
   for (const row of incoming.entrySkills) compare('entrySkills', row, { ...row, skillId: skillMap.get(row.skillId)! },
     isBlocked('entries', row.entryId) || isBlocked('skills', row.skillId))
-  for (const row of incoming.evidence) compare('evidence', row, { ...row, skillIds: [...new Set(row.skillIds.map(id => skillMap.get(id)!))] },
-    isBlocked('entries', row.entryId) || row.skillIds.some(id => isBlocked('skills', id) || isBlocked('entrySkills', JSON.stringify([row.entryId, id]))))
+  const evidenceParents = new Map(existing.evidence.map(row => [row.id, row.entryId]))
+  for (const row of incoming.evidence) {
+    const parent = evidenceParents.get(row.id)
+    compare('evidence', row, { ...row, skillIds: [...new Set(row.skillIds.map(id => skillMap.get(id)!))] },
+      isBlocked('entries', row.entryId) || row.skillIds.some(id => isBlocked('skills', id) || isBlocked('entrySkills', JSON.stringify([row.entryId, id]))),
+      parent && parent !== row.entryId ? 'This evidence ID already belongs to a different journal entry.' : undefined)
+  }
   for (const row of incoming.entryLinks) compare('entryLinks', row, row, isBlocked('entries', row.fromId) || isBlocked('entries', row.toId))
   for (const row of incoming.goals) compare('goals', row, { ...row, skillIds: [...new Set(row.skillIds.map(id => skillMap.get(id)!))] },
     row.entryIds.some(id => isBlocked('entries', id)) || row.skillIds.some(id => isBlocked('skills', id)))

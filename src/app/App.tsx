@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { liveQuery } from 'dexie'
 import {
   ArrowDownToLine, ArrowRight, BookOpen, CalendarDays, Clock3, ExternalLink,
@@ -46,12 +46,19 @@ export function App() {
   const [snapshot, setSnapshot] = useState<Snapshot>()
   const [storageError, setStorageError] = useState('')
   const [retry, setRetry] = useState(0)
-  const [overlay, setOverlay] = useState<Overlay>()
+  const [openOverlay, setOverlay] = useState<{ value: Overlay; epoch?: string }>()
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
   const [actionError, setActionError] = useState('')
-  const [shareDraft, setShareDraft] = useState<string>()
+  const [shareDraft, setShareDraft] = useState<{ text: string; epoch?: string }>()
+  const epoch = snapshot?.settings?.workspaceEpoch
+  const overlay = openOverlay?.epoch === epoch ? openOverlay?.value : undefined
   const pwa = usePwa()
+  useEffect(() => {
+    setOverlay(current => current?.epoch === epoch ? current : undefined)
+    setShareDraft(current => current?.epoch === epoch ? current : undefined)
+    setDestination(undefined)
+  }, [epoch])
 
   useEffect(() => {
     const refresh = () => setToday(localDay())
@@ -73,7 +80,7 @@ export function App() {
   }, [retry])
 
   function close() { setOverlay(undefined); setActionError('') }
-  function show(next: Overlay) { setOverlay(next); setActionError(''); setNotice('') }
+  function show(next: Overlay) { setOverlay({ value: next, epoch }); setActionError(''); setNotice('') }
   const openRecord = (item: JournalEntry) => show({ type: 'detail', item })
   function navigate(route: 'goals' | 'skills', id: string) {
     setDestination({ route, id })
@@ -123,10 +130,11 @@ export function App() {
         <div className="utility">
           <span className="offline-label" role="status"><span className={pwa.ready ? 'status-dot ready' : 'status-dot'} />{pwa.ready ? 'Ready offline' : 'Offline setup pending'}</span>
           {pwa.canInstall && <button className="button secondary small" onClick={() => void pwa.install().catch(() => setNotice('Use your browser menu to install CareerDiary.'))}><ArrowDownToLine size={16} /> Install</button>}
-          {pwa.updateAvailable && !overlay && route === 'journal' && <button className="button secondary small" onClick={() => void pwa.updateServiceWorker(true).catch(() => setNotice('The update could not be applied. Try again when connected.'))}>Apply update</button>}
+          {pwa.updateAvailable && !overlay && route === 'journal' && <button className="button secondary small" onClick={() => void pwa.updateServiceWorker().catch(() => setNotice('The update could not be applied. Try again when connected.'))}>Apply update</button>}
         </div>
         {notice && <p className="notice" role="status">{notice}</p>}
         {route === 'journal' && backupDue(snapshot?.settings) && <p className="notice">Backup reminder: <a className="source-link" href="#/backup">Create a recovery file</a>.</p>}
+        <Fragment key={epoch ?? 'initial'}>
         {storageError ? <div className="panel state-panel" role="alert"><h1>Journal unavailable</h1><p>{storageError}</p><button className="button primary" onClick={() => { setStorageError(''); setSnapshot(undefined); setRetry(value => value + 1) }}>Retry storage</button></div>
           : !snapshot ? <div className="panel state-panel" role="status" aria-busy="true">Opening your journal…</div>
           : route === 'growth' ? <GrowthView data={snapshot} today={today} open={openRecord} />
@@ -136,16 +144,16 @@ export function App() {
           : route === 'goals' ? <GoalsView data={snapshot} today={today} open={openRecord} initial={destination?.route === route ? destination.id : undefined} />
           : route === 'search' ? <SearchView data={snapshot} open={openRecord} navigate={navigate} />
           : route === 'backup' ? <BackupView data={snapshot} />
-          : route === 'share' ? <ShareView data={snapshot} today={today} initial={shareDraft} />
+          : route === 'share' ? <ShareView data={snapshot} today={today} initial={shareDraft?.epoch === epoch ? shareDraft?.text : undefined} />
           : route === 'wrapped' ? <WrappedView data={snapshot} today={today} onShare={summary => {
-            setShareDraft(summary)
+            setShareDraft({ text: summary, epoch })
             window.location.hash = '#/share'
           }} />
           : route === 'profile' ? <ProfilePage profile={snapshot.profile} onSave={async profile => {
             await repository.saveProfile(profile)
             setNotice('Profile saved on this device.')
           }} />
-          : route === 'device' ? <PrivacyView settings={snapshot.settings} />
+          : route === 'device' ? <PrivacyView settings={snapshot.settings} onDeleted={() => setNotice('Diary records, profile, goals and local preferences were deleted.')} />
           : <>
             {!snapshot.welcomed && <section className="welcome panel" aria-labelledby="welcome-title">
               <div className="welcome-copy"><span className="welcome-icon"><Feather size={20} /></span><h2 id="welcome-title">Welcome to CareerDiary</h2><p>Start a private record of what you’re learning, building and working toward.</p>
@@ -178,6 +186,7 @@ export function App() {
               <button className="button danger" disabled={busy} onClick={() => void deleteEntry(overlay.item)}>{busy ? 'Deleting…' : 'Delete entry'}</button></div>
           </div>
         </Dialog>}
+        </Fragment>
       </div>
     </main>
   </div>
