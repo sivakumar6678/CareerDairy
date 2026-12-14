@@ -92,6 +92,8 @@ export function validatePayload(value: unknown): BackupPayload {
     const rows = payload[table]
     if (new Set(rows.map(rowKey)).size !== rows.length) invalid('The backup contains duplicate record identifiers.')
   }
+  const mapIds = [...payload.entries, ...payload.skills, ...payload.goals].map(row => row.id)
+  if (new Set(mapIds).size !== mapIds.length) invalid('Journal, skill and goal identifiers must be unique across these record types.')
   for (const rows of [payload.skills, payload.categories]) {
     if (new Set(rows.map(row => row.nameKey)).size !== rows.length || rows.some(row => row.nameKey !== nameKey(row.label))) invalid('The backup contains invalid or duplicated names.')
   }
@@ -132,6 +134,9 @@ export type BackupScope = { full: boolean; category: string; skill: string; proj
 export function selectBackup(data: WorkspaceData, scope: BackupScope, exportedAt = new Date().toISOString()): BackupPayload {
   const meta = { schemaVersion: 2 as const, backupId: crypto.randomUUID(), exportedAt }
   if (scope.full) return { ...data, ...meta }
+  if (!scope.category && !scope.skill && !scope.project && !scope.from && !scope.to && !scope.entries.length) {
+    invalid('Choose a filter or an individual entry for a selective backup. To back up everything, choose Full workspace.')
+  }
   const selected = new Set(scope.entries)
   const skillEntries = new Set(data.entrySkills.filter(row => row.skillId === scope.skill).map(row => row.entryId))
   const projectEntries = new Set([scope.project])

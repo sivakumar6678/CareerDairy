@@ -75,7 +75,8 @@ export function GrowthView({ data, today, open }: { data: Snapshot; today: strin
     ['Professional activities', summary.filtered.length], ['Recorded learning', hours(summary.time)],
     ['Active days', summary.days.size], ['Skills explored', summary.skills.size], ['Skills practiced', summary.practice],
     ['Completed projects', summary.projects], ['Recorded achievements', summary.achievements], ['Completed goals', summary.goals],
-    ['Current streak', summary.current + ' days'], ['Longest streak', summary.longest + ' days'],
+    ['Current streak', summary.current + (summary.current === 1 ? ' day' : ' days')],
+    ['Longest streak', summary.longest + (summary.longest === 1 ? ' day' : ' days')],
   ]
   const months = new Set(summary.periods.keys())
   for (let cursor = range.from.slice(0, 7), n = 0; cursor && cursor <= range.to.slice(0, 7) && n < 24; n++) {

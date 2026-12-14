@@ -184,9 +184,10 @@ export function App() {
 }
 
 function Timeline({ items, onOpen }: { items: JournalEntry[]; onOpen: (item: JournalEntry) => void }) {
+  const [limit, setLimit] = useState(60)
   let lastMonth = ''
   return <section aria-label="Journal entries" className="timeline">
-    {items.map(item => {
+    {items.slice(0, limit).map(item => {
       const month = item.entry.occurredOn.slice(0, 7)
       const startsMonth = lastMonth !== month
       lastMonth = month
@@ -204,6 +205,7 @@ function Timeline({ items, onOpen }: { items: JournalEntry[]; onOpen: (item: Jou
         </article>
       </div>
     })}
+    {items.length > limit && <button className="button secondary" onClick={() => setLimit(value => value + 60)}>Show more journal entries</button>}
   </section>
 }
 
