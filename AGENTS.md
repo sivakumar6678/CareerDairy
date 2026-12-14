@@ -1,6 +1,6 @@
 # CareerDiary contributor instructions
 
-- Current stage is Test. The owner authorized verification and targeted fixes. Wait for approval before formal Stage 05 Review. Ensure Vercel remains a static HTTPS host with no diary backend.
+- Current stage is Review. The owner authorized independent review and targeted fixes. Wait for approval before Stage 06 Document. Ensure Vercel remains a static HTTPS host with no diary backend.
 - Keep the lifecycle in this order: Understand, Plan, Build, Test, Review, Document, Ship, Automate. Update the evidence index as artifacts are produced.
 - Keep diary content on-device by default. Any outbound content flow, account requirement, telemetry or new sync design requires an explicit product decision.
 - Use fictional diary data for demos and validation. Keep real diary content, secrets, raw interviews and identifying participant information out of Git, Codex inputs and submission artifacts.
