@@ -1,6 +1,17 @@
-# Decisions before Plan
+# Understand decisions and owner approvals
 
-All decisions below are proposed and awaiting owner approval.
+The table preserves the proposals at the Understand gate. The owner explicitly authorized Plan and provided the following decisions in the Stage 02 brief.
+
+| Area | Owner decision |
+| --- | --- |
+| Audience and job | Start with final-year students and recent graduates. Support working professionals over time. The product records, explains, preserves and selectively shares professional journeys |
+| Scope | Retain local profile, journal categories, timeline/calendar, search/filters, basic analytics and heatmap, source-linked skills, lightweight map, summaries, offline use and protected backup/restore with duplicate prevention |
+| Distribution | Responsive installable PWA on static hosting |
+| Privacy | No accounts, centralized diary storage, telemetry, runtime AI or device sync. Evaluate live storage encryption in Plan |
+| Competition | Official challenge and form supplied. The workshop attendance date is pending |
+| Research | No participant results provided. Recruitment and observed usability remain open |
+
+The [Plan decision log](../plan/decisions.md) is current.
 
 | Decision | Recommendation | Why it matters |
 | --- | --- | --- |
@@ -10,4 +21,4 @@ All decisions below are proposed and awaiting owner approval.
 | Privacy promise | Approve no diary backend, accounts, analytics telemetry or remote content processing in the competition release. Approve export-only selective sharing. Decide whether encryption of the live store is a release requirement or a separate threat-model decision for Plan | Sets a testable trust boundary before architecture |
 | Participant access | Confirm whether five target users are reachable. Treat formative metrics as pending if recruitment is unavailable | Prevents desk research from being presented as user validation |
 
-Official submission details to reconcile: deadline and timezone, eligibility, link or install requirement, mandatory screenshots or logs, workflow evidence, repository visibility, and any model or tool requirements. Proceed to Plan only after the owner approves the transition. Update this log with decisions and their rationale when they are actually made.
+At Understand, official submission details were still to be reconciled. The [delivery plan](../plan/delivery.md) records the official rules checked during Plan.
