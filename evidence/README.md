@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | Understand | Source-backed discovery, open questions, candidate decisions and workspace validation | [Session record](understand/session.md) |
 | Plan | Approved scope, alternatives, decision records, threat model and acceptance criteria | [Session record](plan/session.md) · [Stage 02 artifacts](../docs/plan/README.md) |
-| Build | Dated Codex task records, attributable changes and build artifacts | Pending |
+| Build | Dated Codex task records, attributable changes and build artifacts | [Milestone 1 session](build/milestone-1.md) |
 | Test | Exact commands, environment, cases and outcomes, including failures | Pending |
 | Review | Review findings, disposition and follow-up verification | Pending |
 | Document | Published guides and checks of instructions and claims | Pending |

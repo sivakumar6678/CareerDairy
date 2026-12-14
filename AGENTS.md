@@ -1,6 +1,6 @@
 # CareerDiary contributor instructions
 
-- Current stage is Plan. The owner authorized Stage 02. Wait for explicit Build approval before creating application, test, workflow or deployment files.
+- Current stage is Build. The owner authorized Milestone 1 only. Wait for approval before Milestone 2 or 3. Ensure Vercel remains a static HTTPS host with no diary backend.
 - Keep the lifecycle in this order: Understand, Plan, Build, Test, Review, Document, Ship, Automate. Update the evidence index as artifacts are produced.
 - Keep diary content on-device by default. Any outbound content flow, account requirement, telemetry or new sync design requires an explicit product decision.
 - Use fictional diary data for demos and validation. Keep real diary content, secrets, raw interviews and identifying participant information out of Git, Codex inputs and submission artifacts.

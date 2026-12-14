@@ -2,7 +2,24 @@
 
 CareerDiary is a privacy-first professional memory and career intelligence platform. It helps students, recent graduates and, over time, working professionals record, understand, preserve and selectively share their professional journeys. The approved platform is an installable PWA that works offline after setup and keeps diary content on the device by default.
 
-Stages 01 and 02 are documented. Discovery used desk research. Participant interviews and product validation are pending. Application implementation begins after owner approval of Build.
+Stages 01 and 02 are approved. The Build Milestone 1 source covers onboarding, the local profile, journal editing, a timeline and offline shell. See the [Milestone 1 evidence](evidence/build/milestone-1.md) for verification status.
+
+## Run locally
+
+Use Node.js 22.12+ (or Node.js 24 LTS) and npm.
+
+```sh
+npm install
+npm run dev
+npm test
+npm run build
+npx playwright install chromium
+npm run test:e2e
+```
+
+Run `npm run preview` to inspect the production PWA. Visit it online, wait for **Ready offline**, then reopen it offline on the same origin and browser profile. For static HTTPS on Vercel, select the Vite preset and publish `dist`. Keep the production origin stable for local diary access.
+
+CareerDiary stores entries in IndexedDB in the active browser profile. The live store has no CareerDiary encryption. Clearing site data or losing access to that profile can remove access to entries. Encrypted backup and restore belong to Milestone 3. The journal starts empty, including in installed mode.
 
 | Start here | Contents |
 | --- | --- |

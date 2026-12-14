@@ -1,5 +1,7 @@
 # Plan decision log
 
+The owner approved the Understand and Plan stages and authorized Build Milestone 1. Vercel static HTTPS is the selected target. Live IndexedDB encryption is deferred, and protected backups remain required in Milestone 3. The record below preserves the original Plan decisions.
+
 | Decision | Status | Rationale |
 | --- | --- | --- |
 | Broader professional memory and career intelligence platform | Owner-approved in Stage 02 brief | Interviews, resumes and portfolios are outputs of an ongoing record. Initial users are final-year students and recent graduates, with professional uses supported by the underlying model |
