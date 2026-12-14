@@ -17,4 +17,6 @@ The defensible opportunity is the workflow across these capabilities: capture pr
 
 ## Competition verification
 
+The following records what was available during Understand. Both organizer references were verified during [Plan](../plan/delivery.md).
+
 The eight stages and month-long constraint are supplied by the project owner and govern this workspace. A third-party listing describes a GeeksforGeeks × OpenAI event with a month-long contest. Its invite redirect could not be opened during research. Official deadline, eligibility, evidence formats, judging rubric, and whether a hosted URL is required remain unverified. [Third-party listing](https://jobsinternshipswale.com/hackathons/build-with-codex)

@@ -1,0 +1,149 @@
+{
+  "browser": "159.0.8154.59",
+  "viewport": [
+    1366,
+    900
+  ],
+  "records": [
+    {
+      "records": 100,
+      "readMedianMs": 5.7,
+      "offlineBootMedianMs": 99.7,
+      "searchMedianMs": 15.2,
+      "dashboardMs": 45,
+      "calendarMs": 124,
+      "mapMs": 109.1,
+      "backupPreviewMs": 110.5,
+      "exportMs": 245.3,
+      "unlockPreviewMs": 146.1,
+      "applyRestoreMs": 86.1,
+      "rendererUsedJsHeapMiB": 13.2,
+      "readSamplesMs": [
+        6.3,
+        5.7,
+        5.3,
+        5.9,
+        5.5
+      ],
+      "offlineBootSamplesMs": [
+        99.7,
+        110.9,
+        79.1,
+        129.4,
+        71.3
+      ],
+      "searchSamplesMs": [
+        18,
+        14.7,
+        15.2,
+        16.2,
+        13.5
+      ]
+    },
+    {
+      "records": 1000,
+      "readMedianMs": 40.2,
+      "offlineBootMedianMs": 147.5,
+      "searchMedianMs": 17.4,
+      "dashboardMs": 53.5,
+      "calendarMs": 54.3,
+      "mapMs": 109.6,
+      "backupPreviewMs": 118,
+      "exportMs": 202,
+      "unlockPreviewMs": 140.3,
+      "applyRestoreMs": 388.9,
+      "rendererUsedJsHeapMiB": 25.9,
+      "readSamplesMs": [
+        48.6,
+        39.6,
+        40.2,
+        40.2,
+        37.5
+      ],
+      "offlineBootSamplesMs": [
+        147.5,
+        171.8,
+        170.4,
+        111.3,
+        137.7
+      ],
+      "searchSamplesMs": [
+        17.4,
+        15.2,
+        16.5,
+        18.4,
+        27
+      ]
+    },
+    {
+      "records": 2000,
+      "readMedianMs": 92.7,
+      "offlineBootMedianMs": 167.4,
+      "searchMedianMs": 18.9,
+      "dashboardMs": 67.3,
+      "calendarMs": 45.8,
+      "mapMs": 168.5,
+      "backupPreviewMs": 252.6,
+      "exportMs": 218.4,
+      "unlockPreviewMs": 154.4,
+      "applyRestoreMs": 883.5,
+      "rendererUsedJsHeapMiB": 15.2,
+      "readSamplesMs": [
+        107.4,
+        99.2,
+        92.7,
+        74.4,
+        72.8
+      ],
+      "offlineBootSamplesMs": [
+        164.3,
+        172.2,
+        151.2,
+        167.4,
+        172.9
+      ],
+      "searchSamplesMs": [
+        20.4,
+        18.9,
+        16.9,
+        21.7,
+        15.8
+      ]
+    },
+    {
+      "records": 10000,
+      "readMedianMs": 423.6,
+      "offlineBootMedianMs": 911.1,
+      "searchMedianMs": 31.1,
+      "dashboardMs": 117.7,
+      "calendarMs": 49.5,
+      "mapMs": 506.9,
+      "backupPreviewMs": 852,
+      "exportMs": 358,
+      "unlockPreviewMs": 292.7,
+      "applyRestoreMs": 3080.9,
+      "rendererUsedJsHeapMiB": 45.1,
+      "readSamplesMs": [
+        393.7,
+        367,
+        423.6,
+        502.1,
+        495.9
+      ],
+      "offlineBootSamplesMs": [
+        873.9,
+        880.4,
+        934.3,
+        911.1,
+        942.9
+      ],
+      "searchSamplesMs": [
+        34,
+        34.7,
+        31.1,
+        31.1,
+        28.1
+      ]
+    }
+  ]
+}

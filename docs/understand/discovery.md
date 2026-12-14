@@ -2,6 +2,8 @@
 
 ## Product vision
 
+This document records discovery hypotheses. The owner approved a broader product purpose during Plan: record, understand, preserve and selectively share the professional journey. See the [current PRD](../plan/prd.md).
+
 Help people recall and explain what they learned and delivered, with a private record they own and can recover. The central workflow is capture a dated event → link a skill and supporting evidence → retrieve a defensible story → choose what to share.
 
 ## Problem hypotheses

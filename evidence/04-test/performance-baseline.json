@@ -1,0 +1,114 @@
+{
+  "browser": "159.0.8154.59",
+  "viewport": [
+    1366,
+    900
+  ],
+  "records": [
+    {
+      "records": 100,
+      "readMedianMs": 7.3,
+      "offlineBootMedianMs": 138.4,
+      "searchMedianMs": 15.6,
+      "dashboardMs": 39.5,
+      "calendarMs": 214.7,
+      "mapMs": 174.2,
+      "backupPreviewMs": 82.4,
+      "exportMs": 237.3,
+      "unlockPreviewMs": 137.1,
+      "applyRestoreMs": 126.7,
+      "rendererUsedJsHeapMiB": 15.4,
+      "readSamplesMs": [
+        6.2,
+        8.1,
+        7.3,
+        6.6,
+        7.7
+      ],
+      "offlineBootSamplesMs": [
+        168.3,
+        183,
+        94.5,
+        102.3,
+        138.4
+      ],
+      "searchSamplesMs": [
+        21.2,
+        17.4,
+        15.6,
+        15.5,
+        13.6
+      ]
+    },
+    {
+      "records": 1000,
+      "readMedianMs": 49.9,
+      "offlineBootMedianMs": 682.3,
+      "searchMedianMs": 19.4,
+      "dashboardMs": 70.7,
+      "calendarMs": 55.5,
+      "mapMs": 113.6,
+      "backupPreviewMs": 110.5,
+      "exportMs": 199,
+      "unlockPreviewMs": 141.1,
+      "applyRestoreMs": 883.9,
+      "rendererUsedJsHeapMiB": 37.6,
+      "readSamplesMs": [
+        58.2,
+        54.9,
+        49.9,
+        48.7,
+        49.6
+      ],
+      "offlineBootSamplesMs": [
+        682.3,
+        645.5,
+        629.6,
+        808.3,
+        758.1
+      ],
+      "searchSamplesMs": [
+        22.7,
+        21.3,
+        16.4,
+        18.6,
+        19.4
+      ]
+    },
+    {
+      "records": 2000,
+      "readMedianMs": 85.8,
+      "offlineBootMedianMs": 2440.1,
+      "searchMedianMs": 26.9,
+      "dashboardMs": 113.8,
+      "calendarMs": 64.3,
+      "mapMs": 187.6,
+      "backupPreviewMs": 236.9,
+      "exportMs": 279.1,
+      "unlockPreviewMs": 320.4,
+      "applyRestoreMs": 1412.3,
+      "rendererUsedJsHeapMiB": 26.8,
+      "readSamplesMs": [
+        86.9,
+        86.7,
+        85.7,
+        85.5,
+        85.8
+      ],
+      "offlineBootSamplesMs": [
+        2428.3,
+        2168.9,
+        2858.6,
+        2440.1,
+        3485.8
+      ],
+      "searchSamplesMs": [
+        26.3,
+        26.9,
+        24.6,
+        46.6,
+        166.6
+      ]
+    }
+  ]
+}

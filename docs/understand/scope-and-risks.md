@@ -1,5 +1,7 @@
 # Proposed competition scope and risks
 
+This is the Understand-stage proposal. The owner subsequently approved the PWA and expanded the required features to include a calendar, basic growth analytics and a lightweight map. See the [current PRD](../plan/prd.md) for release priorities.
+
 ## Feature priorities
 
 | Priority | Feature | Why |
