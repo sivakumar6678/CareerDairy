@@ -9,6 +9,7 @@ import type { Goal, GoalInput } from '../domain/growth'
 
 const schemaVersion = 2
 const certification: Category = { id: 'certifications', nameKey: 'certifications', label: 'Certifications', builtIn: true }
+export const initialCategories = [...builtInCategories, certification]
 const legacyStores = {
   profiles: 'id', categories: 'id,&nameKey',
   entries: 'id,occurredOn,categoryId,[categoryId+occurredOn]',
@@ -45,7 +46,7 @@ export class JournalDb extends Dexie {
       const categories = tx.table<Category, string>('categories')
       if (!await categories.where('nameKey').equals(certification.nameKey).first()) await categories.add(certification)
     })
-    this.on('populate', () => this.categories.bulkAdd([...builtInCategories, certification]))
+    this.on('populate', () => this.categories.bulkAdd(initialCategories))
     this.on('versionchange', () => {
       this.obsolete = true
       this.close()
@@ -87,7 +88,7 @@ export class JournalRepository {
         }))
         return { entry, category, skills: entryTags, evidence: evidenceByEntry.get(entry.id) ?? [] } satisfies JournalEntry
       })
-      return { profile, welcomed: Boolean(preferences?.welcomed), categories: types, journal, tags, goals: goalRows, links }
+      return { profile, settings: preferences, welcomed: Boolean(preferences?.welcomed), categories: types, journal, tags, goals: goalRows, links }
     })
   }
 

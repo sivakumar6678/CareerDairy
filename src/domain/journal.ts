@@ -12,7 +12,8 @@ export interface Evidence { id: string; entryId: string; label: string; type: 'r
 export interface EntryLink { fromId: string; kind: 'supports' | 'related'; toId: string }
 export interface ProfileInput { displayName: string; headline: string; careerStage: string; bio: string }
 export interface Profile extends ProfileInput { id: 'local'; createdAt: string; updatedAt: string }
-export interface Settings { id: 'local'; welcomed?: boolean; lastBackupAt?: string }
+export interface BackupHistoryItem { id: string; createdAt: string; schemaVersion: number; entries: number; scope: 'full' | 'selective' }
+export interface Settings { id: 'local'; welcomed?: boolean; lastBackupAt?: string; backupHistory?: BackupHistoryItem[]; backupReminderDays?: number }
 export interface Entry {
   id: string; title: string; occurredOn: string; categoryId: string
   contribution: string; outcome: string; privateReflection: string; durationMinutes?: number
