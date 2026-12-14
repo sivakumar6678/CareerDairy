@@ -173,6 +173,19 @@ textarea { resize: vertical; }
 .map-node text { fill: #254433; font: 600 13px system-ui, sans-serif; pointer-events: none; }
 .map-edge { stroke: #9eb4a3; stroke-width: 1.4; }
 .map-edge.active { stroke: #346849; stroke-width: 2.7; }
+.ownership-fields { display: grid; gap: .7rem; margin-top: .55rem; min-width: 0; }
+.ownership-columns { align-items: start; }
+.ownership-fields .button { justify-self: start; }
+.ownership-fields legend { font-weight: 700; font-size: .9rem; margin-bottom: 5px; }
+.ownership-preview { white-space: pre-wrap; overflow-wrap: anywhere; background: #f5f6ed; border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin: .35rem 0; max-height: 320px; overflow: auto; font-size: .8rem; }
+.restore-list, .share-checklist { max-height: 340px; overflow: auto; padding: 6px; }
+.restore-list li, .share-row { border-bottom: 1px solid var(--line); padding: .5rem .1rem; }
+.restore-list small { display: block; color: var(--muted); }
+.share-evidence { margin-left: 1.5rem; color: var(--muted); }
+.wrapped-hero { display: grid; gap: .75rem; padding: clamp(20px, 5vw, 42px); color: #fffdf2; background: radial-gradient(ellipse at 84% 10%, #47785c, transparent 65%), #223f32; }
+.wrapped-hero .eyebrow { color: #d8efdf; }
+.wrapped-hero h1 { font: 700 clamp(2.3rem, 6vw, 4.1rem) var(--display); }
+.wrapped-hero label { color: inherit; max-width: 220px; }
 @media (prefers-reduced-motion: reduce) { .map-node circle, .meter-list meter::-webkit-meter-optimum-value { transition: none; } }
 @media (max-width: 680px) {
   .app-shell { display: block; }

@@ -2,7 +2,7 @@
 
 CareerDiary is a privacy-first professional memory and career intelligence platform. It helps students, recent graduates and, over time, working professionals record, understand, preserve and selectively share their professional journeys. The approved platform is an installable PWA that works offline after setup and keeps diary content on the device by default.
 
-Stages 01 and 02 are approved. CareerDiary includes a local journal, growth dashboard, activity calendar and heatmap, skills workspace, knowledge map, goal milestones and local search. See the [Milestone 2 evidence](evidence/build/milestone-2.md) and [metric definitions](docs/build/career-intelligence.md).
+Stages 01 and 02 are approved. CareerDiary includes a local journal, growth dashboard, activity calendar and heatmap, skills workspace, knowledge map, goal milestones, local search, encrypted backup and restore, professional sharing and Career Wrapped. See the [Build evidence](evidence/build/milestone-3.md), [metric definitions](docs/build/career-intelligence.md) and [ownership guide](docs/build/data-ownership.md).
 
 ## Run locally
 
@@ -23,7 +23,7 @@ On Windows, the end-to-end suite uses installed Google Chrome by default. Set `C
 
 The project uses Rollup's Node WebAssembly build for compatibility with Windows Application Control. To migrate an existing native Rollup installation, explicitly run `npm install --save-dev --save-exact "rollup@npm:@rollup/wasm-node@4.71.0"`. Then run `node -p "require('./node_modules/rollup/package.json').name"` and confirm the result is `@rollup/wasm-node` before running the app or tests. Keep the refreshed lockfile.
 
-CareerDiary stores entries in IndexedDB in the active browser profile. The live store has no CareerDiary encryption. Clearing site data or losing access to that profile can remove access to entries. Encrypted backup and restore belong to Milestone 3. The journal starts empty, including in installed mode.
+CareerDiary stores entries in IndexedDB in the active browser profile. The live store has no CareerDiary encryption. Clearing site data or losing access to that profile can remove access to entries. Use Backup & restore to keep a portable encrypted copy and keep its password separately. The journal starts empty, including in installed mode.
 
 | Start here | Contents |
 | --- | --- |

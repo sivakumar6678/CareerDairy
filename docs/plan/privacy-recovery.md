@@ -1,5 +1,7 @@
 # Privacy, sharing and recovery
 
+This page records the original design. The approved Milestone 3 adds explicit per-conflict import choices and an independently confirmed local deletion control. See the [implemented ownership guide](../build/data-ownership.md).
+
 ## Boundaries and threats
 
 | Threat | Planned control and remaining exposure |

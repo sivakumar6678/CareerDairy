@@ -2,12 +2,15 @@ import { useEffect, useState } from 'react'
 import { liveQuery } from 'dexie'
 import {
   ArrowDownToLine, ArrowRight, BookOpen, CalendarDays, Clock3, ExternalLink,
-  Feather, LockKeyhole, NotebookPen, Pencil, Plus, ShieldCheck, Trash2, UserRound, ChartNoAxesCombined, Flag, GitFork, Layers3, Search,
+  Feather, LockKeyhole, NotebookPen, Pencil, Plus, ShieldCheck, Trash2, UserRound, ChartNoAxesCombined, Flag, GitFork, Layers3, Search, Archive, Share2, Sparkles,
 } from 'lucide-react'
 import { repository, type JournalRepository } from '../data/journal-db'
 import { displayError, evidenceUrl, formatDay, localDay, type JournalEntry } from '../domain/journal'
 import { CalendarView, GrowthView, SearchView } from '../features/growth/RecordViews'
 import { GoalsView, MapView, SkillsView } from '../features/growth/Workspaces'
+import { BackupView } from '../features/ownership/BackupView'
+import { PrivacyView, backupDue } from '../features/ownership/PrivacyView'
+import { ShareView, WrappedView } from '../features/ownership/ShareView'
 import { EntryEditor } from '../features/journal/EntryEditor'
 import { ProfilePage } from '../features/profile/ProfilePage'
 import { Dialog } from '../ui/Dialog'
@@ -25,6 +28,9 @@ const links = [
   { id: 'map', label: 'Knowledge map', icon: GitFork },
   { id: 'goals', label: 'Goals', icon: Flag },
   { id: 'search', label: 'Search', icon: Search },
+  { id: 'wrapped', label: 'Wrapped', icon: Sparkles },
+  { id: 'share', label: 'Share', icon: Share2 },
+  { id: 'backup', label: 'Backup & restore', icon: Archive },
   { id: 'profile', label: 'Profile', icon: UserRound },
   { id: 'device', label: 'Data & privacy', icon: ShieldCheck },
 ] as const
@@ -44,7 +50,7 @@ export function App() {
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
   const [actionError, setActionError] = useState('')
-  const [persistence, setPersistence] = useState('')
+  const [shareDraft, setShareDraft] = useState<string>()
   const pwa = usePwa()
 
   useEffect(() => {
@@ -93,13 +99,6 @@ export function App() {
     finally { setBusy(false) }
   }
 
-  async function protectStorage() {
-    try {
-      const granted = await navigator.storage?.persist?.()
-      setPersistence(granted ? 'This browser granted persistent storage.' : 'This browser did not grant persistent storage.')
-    } catch { setPersistence('Storage persistence could not be requested.') }
-  }
-
   return <div className="app-shell">
     <a href="#main-content" className="skip-link" onClick={event => {
       event.preventDefault()
@@ -110,7 +109,7 @@ export function App() {
         <span className="brand-mark"><BookOpen size={21} /></span><span>Career<span className="brand-accent">Diary</span></span>
       </a>
       <nav aria-label="Main navigation" className="navigation">
-        {links.map(({ id, label, icon: Icon }) => <a key={id} href={'#/' + id} onClick={() => setDestination(undefined)} aria-current={route === id ? 'page' : undefined}>
+        {links.map(({ id, label, icon: Icon }) => <a key={id} href={'#/' + id} onClick={() => { setDestination(undefined); setShareDraft(undefined) }} aria-current={route === id ? 'page' : undefined}>
           <Icon size={19} /><span>{label}</span>
         </a>)}
       </nav>
@@ -124,9 +123,10 @@ export function App() {
         <div className="utility">
           <span className="offline-label" role="status"><span className={pwa.ready ? 'status-dot ready' : 'status-dot'} />{pwa.ready ? 'Ready offline' : 'Offline setup pending'}</span>
           {pwa.canInstall && <button className="button secondary small" onClick={() => void pwa.install().catch(() => setNotice('Use your browser menu to install CareerDiary.'))}><ArrowDownToLine size={16} /> Install</button>}
-          {pwa.updateAvailable && !overlay && route !== 'profile' && <button className="button secondary small" onClick={() => void pwa.updateServiceWorker(true).catch(() => setNotice('The update could not be applied. Try again when connected.'))}>Apply update</button>}
+          {pwa.updateAvailable && !overlay && route === 'journal' && <button className="button secondary small" onClick={() => void pwa.updateServiceWorker(true).catch(() => setNotice('The update could not be applied. Try again when connected.'))}>Apply update</button>}
         </div>
         {notice && <p className="notice" role="status">{notice}</p>}
+        {route === 'journal' && backupDue(snapshot?.settings) && <p className="notice">Backup reminder: <a className="source-link" href="#/backup">Create a recovery file</a>.</p>}
         {storageError ? <div className="panel state-panel" role="alert"><h1>Journal unavailable</h1><p>{storageError}</p><button className="button primary" onClick={() => { setStorageError(''); setSnapshot(undefined); setRetry(value => value + 1) }}>Retry storage</button></div>
           : !snapshot ? <div className="panel state-panel" role="status" aria-busy="true">Opening your journal…</div>
           : route === 'growth' ? <GrowthView data={snapshot} today={today} open={openRecord} />
@@ -135,17 +135,17 @@ export function App() {
           : route === 'map' ? <MapView data={snapshot} open={openRecord} navigate={navigate} />
           : route === 'goals' ? <GoalsView data={snapshot} today={today} open={openRecord} initial={destination?.route === route ? destination.id : undefined} />
           : route === 'search' ? <SearchView data={snapshot} open={openRecord} navigate={navigate} />
+          : route === 'backup' ? <BackupView data={snapshot} />
+          : route === 'share' ? <ShareView data={snapshot} today={today} initial={shareDraft} />
+          : route === 'wrapped' ? <WrappedView data={snapshot} today={today} onShare={summary => {
+            setShareDraft(summary)
+            window.location.hash = '#/share'
+          }} />
           : route === 'profile' ? <ProfilePage profile={snapshot.profile} onSave={async profile => {
             await repository.saveProfile(profile)
             setNotice('Profile saved on this device.')
           }} />
-          : route === 'device' ? <>
-            <div className="page-heading"><p className="eyebrow"><ShieldCheck size={15} /> Your device</p><h1>Data & privacy</h1><p>Understand where your diary lives and how offline access works.</p></div>
-            <section className="panel device-panel"><h2>Local storage</h2><p>CareerDiary saves your entries in this browser profile. The live diary is not encrypted by CareerDiary. Someone with access to this browser profile or device may be able to read it.</p><p>Clearing site data, losing the device, or switching browsers or website addresses can make entries unavailable. Encrypted backups are planned for a later milestone.</p>
-            {typeof navigator.storage?.persist === 'function' && <button className="button secondary" onClick={() => void protectStorage()}>Request persistent storage</button>}
-            {persistence && <p role="status">{persistence}</p>}</section>
-            <section className="panel device-panel"><h2>Install and use offline</h2><p>Wait for Ready offline after the first online visit. If supported, use Install or your browser’s install or Add to Home Screen menu.</p></section>
-          </>
+          : route === 'device' ? <PrivacyView settings={snapshot.settings} />
           : <>
             {!snapshot.welcomed && <section className="welcome panel" aria-labelledby="welcome-title">
               <div className="welcome-copy"><span className="welcome-icon"><Feather size={20} /></span><h2 id="welcome-title">Welcome to CareerDiary</h2><p>Start a private record of what you’re learning, building and working toward.</p>
