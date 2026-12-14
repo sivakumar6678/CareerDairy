@@ -114,17 +114,79 @@ textarea { resize: vertical; }
 .entry-detail p, .entry-detail li { white-space: pre-wrap; overflow-wrap: anywhere; }
 .entry-detail a { color: #24533f; text-decoration: underline; }
 .entry-detail a svg { display: inline; }
+.sidebar { overflow-y: auto; }
+.muted { color: var(--muted); font-size: .88rem; }
+.growth-panel { min-width: 0; padding: clamp(14px, 2.2vw, 23px); margin-bottom: 14px; overflow-wrap: anywhere; }
+.growth-panel h2 { font: 700 clamp(1.25rem, 2.3vw, 1.55rem) var(--display); margin-bottom: .55rem; }
+.growth-panel h3 { font-weight: 700; margin: .75rem 0 .4rem; }
+.growth-panel p + p { margin-top: .5rem; }
+.growth-columns, .workspace-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+.workspace-layout { grid-template-columns: minmax(160px, .65fr) minmax(0, 1.35fr); }
+.map-layout { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+.growth-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 138px), 1fr)); gap: 10px; margin-bottom: 12px; align-items: end; }
+.growth-actions, .section-actions, .choice-list, .month-header, .map-tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.growth-actions, .choice-list { margin: .7rem 0; }
+.section-actions, .month-header { justify-content: space-between; }
+.month-header h2 { margin: 0; }
+.choice-list button[aria-pressed="true"] { background: #dae7d9; border-color: #7b9a82; }
+.metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 9px; margin: .8rem 0; }
+.metric-grid + p { margin: .8rem 0; }
+.metric { padding: 13px; display: grid; gap: .4rem; }
+.metric span { color: var(--muted); font-size: .8rem; }
+.metric strong { font: 700 1.65rem var(--display); }
+.record-list, .meter-list, .journey { padding: 0; margin: .6rem 0 0; list-style: none; }
+.record-list li + li, .journey li + li { border-top: 1px solid var(--line); }
+.record-list button { display: flex; align-items: center; justify-content: space-between; text-align: left; gap: 8px; width: 100%; min-height: 44px; padding: .45rem 0; }
+.record-list button:hover strong, .source-link:hover { text-decoration: underline; }
+.record-list svg { flex: none; }
+.record-list small { display: block; color: var(--muted); }
+.meter-list { display: grid; gap: 7px; max-height: 290px; overflow-y: auto; }
+.meter-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 8px; font-size: .81rem; }
+.meter-list meter { grid-column: 1 / -1; width: 100%; height: .75rem; accent-color: #487f5b; }
+.meter-list meter::-webkit-meter-optimum-value { background: #487f5b; transition: width .18s ease; }
+.insight-list { list-style: disc; padding-left: 1.1rem; margin: .7rem 0; }
+.insight-list li { margin: .5rem 0; }
+.journey li { display: grid; grid-template-columns: minmax(85px, auto) 1fr; gap: 10px; padding: .55rem 0; }
+.journey time { font-size: .8rem; color: var(--muted); }
+.source-link { text-align: left; color: #24533f; font-weight: 700; }
+.calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.calendar-grid > span { text-align: center; font-size: .71rem; color: var(--muted); }
+.calendar-day { border-radius: 6px; min-height: 36px; display: grid; place-items: center; padding: 3px 0; }
+.calendar-day small { font-size: .62rem; line-height: 1; }
+.heat-scroll, .map-scroll { overflow: auto; padding: 6px; }
+.heat-grid { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 14px); grid-auto-columns: 14px; gap: 3px; width: max-content; }
+.heat-cell { border-radius: 3px; }
+.calendar-day[aria-pressed="true"], .heat-cell[aria-pressed="true"] { box-shadow: inset 0 0 0 2px #172d20; }
+.level-0 { background: #efefe6; }
+.level-1 { background: #cde4c8; }
+.level-2 { background: #88bd8e; color: #163421; }
+.level-3 { background: #326647; color: white; }
+.growth-check { display: flex; gap: 8px; align-items: center; }
+.growth-check input { width: 18px; height: 18px; min-height: 0; margin: 0; accent-color: #326647; }
+.goal-step { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px; align-items: center; margin-bottom: .5rem; }
+.growth-panel progress { display: block; width: 100%; height: .8rem; margin: .4rem 0; accent-color: #326647; }
+.map-scroll { background: radial-gradient(ellipse at center, #f4f8ef, #e9efe4); border: 1px solid #d2dfd0; border-radius: 13px; }
+.map-tools { justify-content: flex-end; color: var(--muted); font-size: .8rem; }
+.map-node { cursor: pointer; }
+.map-node circle { fill: #deeade; stroke: #4b805d; stroke-width: 2; transition: fill .16s ease; }
+.map-node.active circle { fill: #346849; stroke: #1c492d; stroke-width: 4; }
+.map-node text { fill: #254433; font: 600 13px system-ui, sans-serif; pointer-events: none; }
+.map-edge { stroke: #9eb4a3; stroke-width: 1.4; }
+.map-edge.active { stroke: #346849; stroke-width: 2.7; }
+@media (prefers-reduced-motion: reduce) { .map-node circle, .meter-list meter::-webkit-meter-optimum-value { transition: none; } }
 @media (max-width: 680px) {
   .app-shell { display: block; }
   .sidebar { position: static; height: auto; padding: 11px 12px 0; border-right: 0; border-bottom: 1px solid var(--line); }
   .brand { width: max-content; font-size: 23px; }
   .brand-mark { width: 33px; height: 33px; }
-  .navigation { display: flex; justify-content: space-between; gap: 2px; margin-top: 10px; }
-  .navigation a { flex: 1; justify-content: center; gap: 5px; padding: 6px; font-size: .79rem; border-radius: 8px 8px 0 0; }
+  .navigation { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; margin-top: 10px; }
+  .navigation a { min-width: 0; justify-content: start; gap: 5px; padding: 6px; font-size: .75rem; border-radius: 8px; }
+  .navigation a span { overflow-wrap: anywhere; }
   .navigation svg { width: 16px; }
   .sidebar-foot { display: none; }
   .main-inner { padding: 10px 14px 32px; }
   .utility { margin-bottom: 10px; }
   .journal-heading { align-items: start; flex-wrap: wrap; }
   .dialog-heading, .dialog-form { padding-left: 12px; padding-right: 12px; }
+  .growth-columns, .workspace-layout, .map-layout { grid-template-columns: minmax(0, 1fr); }
 }

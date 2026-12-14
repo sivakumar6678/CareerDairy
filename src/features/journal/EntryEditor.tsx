@@ -3,10 +3,10 @@ import { ChevronDown, Link2, Plus, X } from 'lucide-react'
 import { displayError, entryDefaults, type Category, type EntryInput, type JournalEntry, type SkillStage } from '../../domain/journal'
 import { Dialog } from '../../ui/Dialog'
 
-export function EntryEditor({ item, categories, onSave, onClose }: {
-  item?: JournalEntry; categories: Category[]; onSave: (input: EntryInput) => Promise<void>; onClose: () => void
+export function EntryEditor({ item, date, categories, onSave, onClose }: {
+  item?: JournalEntry; date?: string; categories: Category[]; onSave: (input: EntryInput) => Promise<void>; onClose: () => void
 }) {
-  const [form, setForm] = useState(() => entryDefaults(item))
+  const [form, setForm] = useState(() => entryDefaults(item, date))
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [confirmClose, setConfirmClose] = useState(false)
@@ -46,6 +46,7 @@ export function EntryEditor({ item, categories, onSave, onClose }: {
           </select></label>
         </div>
         {!form.categoryId && <label>Category name<input required maxLength={200} value={form.customCategory} onChange={event => update('customCategory', event.target.value)} /></label>}
+        {form.categoryId === 'projects' && <label className="growth-check"><input type="checkbox" checked={form.projectCompleted} onChange={event => update('projectCompleted', event.target.checked)} /> Project completed</label>}
         <label>Private notes <span className="optional">Optional</span><textarea rows={3} maxLength={20000} placeholder="What would you like to remember?" value={form.privateReflection} onChange={event => update('privateReflection', event.target.value)} /></label>
         <details className="editor-details" open={extraOpen || undefined}>
           <summary>Contribution, skills and evidence <ChevronDown size={16} /></summary>
@@ -57,7 +58,7 @@ export function EntryEditor({ item, categories, onSave, onClose }: {
               {form.skills.map((skill, index) => <div className="skill-row" key={index}>
                 <label>Skill tag {index + 1}<input required maxLength={200} value={skill.label} onChange={event => update('skills', form.skills.map((row, i) => i === index ? { ...row, label: event.target.value } : row))} /></label>
                 <label>Stage<select value={skill.stage} onChange={event => update('skills', form.skills.map((row, i) => i === index ? { ...row, stage: event.target.value as SkillStage } : row))}>
-                  <option value="learning">Learning</option><option value="applied">Applied</option>
+                  <option value="discovered">Discovered</option><option value="learning">Learned</option><option value="practiced">Practiced</option><option value="applied">Applied</option>
                   {skill.stage === 'demonstrated' && <option value="demonstrated">Demonstrated</option>}
                 </select></label>
                 <button type="button" className="icon-button" aria-label={'Remove skill ' + (index + 1)} onClick={() => update('skills', form.skills.filter((_, i) => i !== index))}><X size={17} /></button>

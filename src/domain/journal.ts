@@ -4,8 +4,9 @@ export const categoryLabels = [
 ]
 
 export interface Category { id: string; label: string; nameKey: string; builtIn: boolean }
-export interface Skill { id: string; label: string; nameKey: string }
-export type SkillStage = 'learning' | 'applied' | 'demonstrated'
+export interface Skill { id: string; label: string; nameKey: string; group?: string }
+export type SkillStage = 'discovered' | 'learning' | 'practiced' | 'applied' | 'demonstrated'
+export const validStage = (stage: SkillStage) => ['discovered', 'learning', 'practiced', 'applied', 'demonstrated'].includes(stage)
 export interface EntrySkill { entryId: string; skillId: string; stage: SkillStage }
 export interface Evidence { id: string; entryId: string; label: string; type: 'reference' | 'note'; url?: string; note?: string; skillIds: string[] }
 export interface EntryLink { fromId: string; kind: 'supports' | 'related'; toId: string }
@@ -16,17 +17,19 @@ export interface Entry {
   id: string; title: string; occurredOn: string; categoryId: string
   contribution: string; outcome: string; privateReflection: string; durationMinutes?: number
   createdAt: string; updatedAt: string; revision: number
+  projectCompleted?: boolean
 }
 export interface EntryInput {
   title: string; occurredOn: string; categoryId: string; customCategory: string
   contribution: string; outcome: string; privateReflection: string; duration: string
   skills: { label: string; stage: SkillStage }[]
   evidence: { id?: string; label: string; url: string; note: string }[]
+  projectCompleted?: boolean
 }
 export interface JournalEntry {
   entry: Entry
   category: Category
-  skills: { label: string; stage: SkillStage }[]
+  skills: { id: string; label: string; stage: SkillStage }[]
   evidence: Evidence[]
 }
 
@@ -81,7 +84,7 @@ export function validateEntry(input: EntryInput) {
     const key = nameKey(cleaned)
     if (skillKeys.has(key)) throw new JournalError('Use each skill tag once per entry.')
     skillKeys.add(key)
-    if (stage !== 'learning' && stage !== 'applied' && stage !== 'demonstrated') throw new JournalError('Choose a valid skill stage.')
+    if (!validStage(stage)) throw new JournalError('Choose a valid skill stage.')
     return { label: cleaned, nameKey: key, stage }
   })
   const evidence = input.evidence.map(item => {
@@ -98,17 +101,19 @@ export function validateEntry(input: EntryInput) {
     contribution: bounded(input.contribution, 'Contribution', 20_000),
     outcome: bounded(input.outcome, 'Outcome', 20_000),
     privateReflection: bounded(input.privateReflection, 'Private notes', 20_000),
+    projectCompleted: input.projectCompleted === true,
     durationMinutes, skills, evidence,
   }
 }
 
-export function entryDefaults(item?: JournalEntry): EntryInput {
+export function entryDefaults(item?: JournalEntry, date = localDay()): EntryInput {
   return {
-    title: item?.entry.title ?? '', occurredOn: item?.entry.occurredOn ?? localDay(),
+    title: item?.entry.title ?? '', occurredOn: item?.entry.occurredOn ?? date,
     categoryId: item?.category.id ?? 'learning', customCategory: '',
     contribution: item?.entry.contribution ?? '', outcome: item?.entry.outcome ?? '',
     privateReflection: item?.entry.privateReflection ?? '',
     duration: item?.entry.durationMinutes?.toString() ?? '',
+    projectCompleted: item?.entry.projectCompleted ?? false,
     skills: item?.skills ?? [],
     evidence: item?.evidence.map(row => ({ id: row.id, label: row.label, url: row.url ?? '', note: row.note ?? '' })) ?? [],
   }

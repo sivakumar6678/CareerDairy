@@ -2,34 +2,41 @@ import { useEffect, useState } from 'react'
 import { liveQuery } from 'dexie'
 import {
   ArrowDownToLine, ArrowRight, BookOpen, CalendarDays, Clock3, ExternalLink,
-  Feather, LockKeyhole, NotebookPen, Pencil, Plus, ShieldCheck, Trash2, UserRound,
+  Feather, LockKeyhole, NotebookPen, Pencil, Plus, ShieldCheck, Trash2, UserRound, ChartNoAxesCombined, Flag, GitFork, Layers3, Search,
 } from 'lucide-react'
 import { repository, type JournalRepository } from '../data/journal-db'
-import { displayError, evidenceUrl, formatDay, type JournalEntry } from '../domain/journal'
+import { displayError, evidenceUrl, formatDay, localDay, type JournalEntry } from '../domain/journal'
+import { CalendarView, GrowthView, SearchView } from '../features/growth/RecordViews'
+import { GoalsView, MapView, SkillsView } from '../features/growth/Workspaces'
 import { EntryEditor } from '../features/journal/EntryEditor'
 import { ProfilePage } from '../features/profile/ProfilePage'
 import { Dialog } from '../ui/Dialog'
 import { usePwa } from '../platform/pwa'
 
 type Snapshot = Awaited<ReturnType<JournalRepository['snapshot']>>
-type Route = 'journal' | 'profile' | 'device'
-type Overlay = { type: 'new' } | { type: 'detail' | 'edit' | 'delete'; item: JournalEntry }
+type Route = typeof links[number]['id']
+type Overlay = { type: 'new'; date?: string } | { type: 'detail' | 'edit' | 'delete'; item: JournalEntry }
 
 const links = [
   { id: 'journal', label: 'Journal', icon: BookOpen },
+  { id: 'growth', label: 'Growth', icon: ChartNoAxesCombined },
+  { id: 'calendar', label: 'Calendar', icon: CalendarDays },
+  { id: 'skills', label: 'Skills', icon: Layers3 },
+  { id: 'map', label: 'Knowledge map', icon: GitFork },
+  { id: 'goals', label: 'Goals', icon: Flag },
+  { id: 'search', label: 'Search', icon: Search },
   { id: 'profile', label: 'Profile', icon: UserRound },
   { id: 'device', label: 'Data & privacy', icon: ShieldCheck },
 ] as const
 
 function currentRoute(): Route {
-  const hash = window.location.hash
-  if (hash === '#/profile') return 'profile'
-  if (hash === '#/device') return 'device'
-  return 'journal'
+  return links.find(link => window.location.hash === '#/' + link.id)?.id ?? 'journal'
 }
 
 export function App() {
   const [route, setRoute] = useState(currentRoute)
+  const [destination, setDestination] = useState<{ route: 'goals' | 'skills'; id: string }>()
+  const [today, setToday] = useState(localDay)
   const [snapshot, setSnapshot] = useState<Snapshot>()
   const [storageError, setStorageError] = useState('')
   const [retry, setRetry] = useState(0)
@@ -40,6 +47,12 @@ export function App() {
   const [persistence, setPersistence] = useState('')
   const pwa = usePwa()
 
+  useEffect(() => {
+    const refresh = () => setToday(localDay())
+    const timer = window.setInterval(refresh, 30_000)
+    window.addEventListener('focus', refresh)
+    return () => { window.clearInterval(timer); window.removeEventListener('focus', refresh) }
+  }, [])
   useEffect(() => {
     const change = () => { setRoute(currentRoute()); setNotice(''); setActionError('') }
     window.addEventListener('hashchange', change)
@@ -55,6 +68,11 @@ export function App() {
 
   function close() { setOverlay(undefined); setActionError('') }
   function show(next: Overlay) { setOverlay(next); setActionError(''); setNotice('') }
+  const openRecord = (item: JournalEntry) => show({ type: 'detail', item })
+  function navigate(route: 'goals' | 'skills', id: string) {
+    setDestination({ route, id })
+    window.location.hash = '#/' + route
+  }
 
   async function deleteEntry(item: JournalEntry) {
     setBusy(true)
@@ -92,7 +110,7 @@ export function App() {
         <span className="brand-mark"><BookOpen size={21} /></span><span>Career<span className="brand-accent">Diary</span></span>
       </a>
       <nav aria-label="Main navigation" className="navigation">
-        {links.map(({ id, label, icon: Icon }) => <a key={id} href={'#/' + id} aria-current={route === id ? 'page' : undefined}>
+        {links.map(({ id, label, icon: Icon }) => <a key={id} href={'#/' + id} onClick={() => setDestination(undefined)} aria-current={route === id ? 'page' : undefined}>
           <Icon size={19} /><span>{label}</span>
         </a>)}
       </nav>
@@ -111,6 +129,12 @@ export function App() {
         {notice && <p className="notice" role="status">{notice}</p>}
         {storageError ? <div className="panel state-panel" role="alert"><h1>Journal unavailable</h1><p>{storageError}</p><button className="button primary" onClick={() => { setStorageError(''); setSnapshot(undefined); setRetry(value => value + 1) }}>Retry storage</button></div>
           : !snapshot ? <div className="panel state-panel" role="status" aria-busy="true">Opening your journal…</div>
+          : route === 'growth' ? <GrowthView data={snapshot} today={today} open={openRecord} />
+          : route === 'calendar' ? <CalendarView data={snapshot} today={today} open={openRecord} add={date => show({ type: 'new', date })} />
+          : route === 'skills' ? <SkillsView data={snapshot} open={openRecord} initial={destination?.route === route ? destination.id : undefined} />
+          : route === 'map' ? <MapView data={snapshot} open={openRecord} navigate={navigate} />
+          : route === 'goals' ? <GoalsView data={snapshot} today={today} open={openRecord} initial={destination?.route === route ? destination.id : undefined} />
+          : route === 'search' ? <SearchView data={snapshot} open={openRecord} navigate={navigate} />
           : route === 'profile' ? <ProfilePage profile={snapshot.profile} onSave={async profile => {
             await repository.saveProfile(profile)
             setNotice('Profile saved on this device.')
@@ -137,6 +161,7 @@ export function App() {
               : <section className="panel empty-state"><span className="empty-icon"><NotebookPen size={25} /></span><h2>Your journal is empty</h2><p>Start with a recent project, a skill you practiced, or a lesson worth keeping.</p></section>}
           </>}
         {snapshot && overlay && (overlay.type === 'new' || overlay.type === 'edit') && <EntryEditor
+          date={overlay.type === 'new' ? overlay.date : undefined}
           item={overlay.type === 'edit' ? overlay.item : undefined} categories={snapshot.categories} onClose={close}
           onSave={async input => {
             await repository.saveEntry(input, overlay.type === 'edit' ? overlay.item.entry : undefined)
@@ -190,6 +215,7 @@ function EntryDetail({ item, onClose, onEdit, onDelete }: { item: JournalEntry; 
         {entry.durationMinutes && <span className="duration"><Clock3 size={14} />{entry.durationMinutes} min</span>}</div>
       {entry.contribution && <section><h3>Contribution</h3><p>{entry.contribution}</p></section>}
       {entry.outcome && <section><h3>Outcome</h3><p>{entry.outcome}</p></section>}
+      {entry.projectCompleted && <p className="badge">Completed project</p>}
       {entry.privateReflection && <section><h3>Private notes</h3><p>{entry.privateReflection}</p></section>}
       {!!skills.length && <section><h3>Skills</h3><div className="tag-list">{skills.map(skill => <span key={skill.label}>{skill.label} · {skill.stage}</span>)}</div></section>}
       {!!evidence.length && <section><h3>Evidence</h3><ul>{evidence.map(item => {

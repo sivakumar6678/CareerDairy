@@ -42,7 +42,7 @@ describe('IndexedDB journal repository', () => {
 
   it('starts empty, seeds only built-in categories and persists profile and entries after closing', async () => {
     const start = await repository.snapshot()
-    expect(start.categories).toHaveLength(10)
+    expect(start.categories).toHaveLength(11)
     expect(start.journal).toEqual([])
     expect(start.welcomed).toBe(false)
     await repository.saveProfile({ displayName: 'Fictional User', headline: '', careerStage: '', bio: '' })
@@ -104,7 +104,7 @@ describe('IndexedDB journal repository', () => {
       skills: [{ label: 'Unsupported proof', stage: 'demonstrated' }],
     })).rejects.toThrow('linked evidence')
     expect(await db.skills.count()).toBe(0)
-    expect(await db.categories.count()).toBe(10)
+    expect(await db.categories.count()).toBe(11)
     expect(await db.entries.count()).toBe(0)
   })
 })
