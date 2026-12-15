@@ -2,4 +2,4 @@ node_modules/
 dist/
 playwright-report/
 test-results/
-docs/
+# Repository documentation and evidence are versioned.

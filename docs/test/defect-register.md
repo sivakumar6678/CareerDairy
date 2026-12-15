@@ -1,0 +1,14 @@
+# Defect register
+
+All reproduction data was fictional. Severity describes product impact. The Stage 04 implementation commit is `78f2a16` in the companion checkout.
+
+| ID | Requirement | Severity | Reproduction and expected result | Baseline result and cause | Fix and regression | Status / related commit |
+| --- | --- | --- | --- | --- | --- | --- |
+| QA-01 | F09, N01 | High | Choose a selective backup with every selector blank. Require deliberate scoping or explicitly choose full backup | Export planner accepted blank filters and selected all entries | Reject a selective request without a category, skill, project, date or entry. Positive category filter remains supported. `selective backup requires at least one positive selector` | Verified / Stage 04 implementation commit |
+| QA-02 | F06, F09, N02 | High | Load a backup with a shared ID on an entry and a skill. Reject before data changes | Validation checked duplicates within each table only, while the graph keys entries, skills and goals in the same namespace. Authenticated malformed payloads could collapse node identities | Require uniqueness across those three record types in payload and combined restore validation. `backup rejects IDs shared by different knowledge-map entity types` | Verified / Stage 04 implementation commit |
+| QA-03 | N04, F03 | High | Warm offline journal with 2,000 entries should show usable entries under 2 seconds median. Check larger data also | 2,440.1 ms median; 10,000-entry baseline reached the 5-second locator timeout before a usable timeline. Initial render produced a card for every entry | Render 60 cards initially; load subsequent batches on request. Touch regression opens the 61st record; repeated benchmark preserves dataset and measurement method | Verified / Stage 04 implementation commit |
+| QA-04 | F04 | Low | Open Growth with entries on one calendar day. Streak should read “1 day” | A screenshot of the seeded dashboard showed “1 days” for both streaks, from a fixed plural suffix | Render the singular suffix for one day. Responsive Chromium regression checks both cards | Verified / Stage 04 implementation commit |
+
+One new test initially compared recreated built-in categories in seed order. IndexedDB returned the same categories in primary-key order. The assertion was corrected to compare the full expected sorted dataset. The streak regression also exposed an assertion that searched an entire card for a word boundary when the label and value were adjacent DOM nodes. It now checks the value element for exact text. These were test expectation issues.
+
+The following are verification gaps: release-host policy, physical-device installation and quota behavior, independent accessibility review, supported Firefox/WebKit binaries, dependency advisories, and formal Stage 05 Review. See [release readiness](release-readiness.md).
