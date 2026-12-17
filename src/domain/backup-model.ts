@@ -1,4 +1,5 @@
 import { evidenceUrl, JournalError, nameKey, validDay, validStage, type Category, type Entry, type EntryLink, type EntrySkill, type Evidence, type Profile, type Skill, type SkillStage } from './journal'
+import type { Draft, Template } from './capture'
 import type { Goal } from './growth'
 
 export interface WorkspaceData {
@@ -10,12 +11,14 @@ export interface WorkspaceData {
   evidence: Evidence[]
   entryLinks: EntryLink[]
   goals: Goal[]
+  drafts?: Draft[]
+  templates?: Template[]
 }
 
-export const tables = ['profiles', 'categories', 'skills', 'entries', 'entrySkills', 'evidence', 'entryLinks', 'goals'] as const
+export const tables = ['profiles', 'categories', 'skills', 'entries', 'entrySkills', 'evidence', 'entryLinks', 'goals', 'drafts', 'templates'] as const
 export type WorkspaceTable = typeof tables[number]
-export type WorkspaceRow = WorkspaceData[WorkspaceTable][number]
-export interface BackupPayload extends WorkspaceData { schemaVersion: 2; backupId: string; exportedAt: string }
+export type WorkspaceRow = NonNullable<WorkspaceData[WorkspaceTable]>[number]
+export interface BackupPayload extends WorkspaceData { schemaVersion: 2 | 3; backupId: string; exportedAt: string }
 export const maxPlainBytes = 10 * 1024 * 1024
 export const maxFileBytes = 16 * 1024 * 1024
 
@@ -49,6 +52,13 @@ function matches(value: unknown, shape: Shape): value is Record<string, unknown>
 }
 
 const schemas: Record<WorkspaceTable, Shape> = {
+  drafts: { id, updatedAt: timestamp, input: value => matches(value, {
+    title: short, occurredOn: string(10), categoryId: string(100), customCategory: short,
+    contribution: long, outcome: long, privateReflection: long, duration: string(16), projectCompleted: opt(bool),
+    skills: list(row => matches(row, { label: short, stage: value => validStage(value as SkillStage) }), 20),
+    evidence: list(row => matches(row, { id: opt(id), label: short, url: string(2048), note: long }), 20),
+  }) },
+  templates: { id, label: required, nameKey: canonical, categoryId: id, contribution: long, outcome: long, favorite: bool },
   profiles: { id: oneOf('local'), displayName: short, headline: short, careerStage: short, bio: long, createdAt: timestamp, updatedAt: timestamp },
   categories: { id, label: required, nameKey: canonical, builtIn: bool },
   skills: { id, label: required, nameKey: canonical, group: opt(short) },
@@ -73,15 +83,16 @@ function invalid(message = 'The backup has invalid or unsupported records. Nothi
 }
 
 export function validatePayload(value: unknown): BackupPayload {
-  const meta = { schemaVersion: oneOf(1, 2), backupId: id, exportedAt: timestamp }
+  const meta = { schemaVersion: oneOf(1, 2, 3), backupId: id, exportedAt: timestamp }
   const legacy = (value as { schemaVersion?: unknown } | null)?.schemaVersion === 1
-  const shape = { ...meta, ...Object.fromEntries(tables.filter(table => !legacy || table !== 'goals').map(table =>
+  const modern = (value as { schemaVersion?: unknown } | null)?.schemaVersion === 3
+  const shape = { ...meta, ...Object.fromEntries(tables.filter(table => (!legacy || table !== 'goals') && (modern || (table !== 'drafts' && table !== 'templates'))).map(table =>
     [table, list(row => matches(row, schemas[table]), table === 'entries' ? 10_000 : 50_000)])) }
   if (!matches(value, shape)) invalid()
   if (tables.reduce((sum, table) => sum + ((value[table] as unknown[] | undefined)?.length ?? 0), 0) > 50_000) invalid('The backup exceeds the record limit.')
   const payload = {
-    schemaVersion: 2, backupId: value.backupId, exportedAt: value.exportedAt,
-    ...Object.fromEntries(tables.map(table => {
+    schemaVersion: modern ? 3 : 2, backupId: value.backupId, exportedAt: value.exportedAt,
+    ...Object.fromEntries(tables.filter(table => modern || (table !== 'drafts' && table !== 'templates')).map(table => {
       const rows = (value[table] as Record<string, unknown>[] | undefined) ?? []
       return [table, rows.map(row => Object.fromEntries(
         Object.keys(schemas[table]).filter(key => Object.hasOwn(row, key)).map(key => [key, row[key]]),
@@ -89,16 +100,19 @@ export function validatePayload(value: unknown): BackupPayload {
     })),
   } as unknown as BackupPayload
   for (const table of tables) {
-    const rows = payload[table]
+    const rows = payload[table] ?? []
     if (new Set(rows.map(rowKey)).size !== rows.length) invalid('The backup contains duplicate record identifiers.')
   }
   const mapIds = [...payload.entries, ...payload.skills, ...payload.goals].map(row => row.id)
   if (new Set(mapIds).size !== mapIds.length) invalid('Journal, skill and goal identifiers must be unique across these record types.')
-  for (const rows of [payload.skills, payload.categories]) {
+  for (const rows of [payload.skills, payload.categories, payload.templates ?? []]) {
     if (new Set(rows.map(row => row.nameKey)).size !== rows.length || rows.some(row => row.nameKey !== nameKey(row.label))) invalid('The backup contains invalid or duplicated names.')
   }
   const entries = new Set(payload.entries.map(row => row.id))
+  if (payload.drafts?.some(row => entries.has(row.id))) invalid()
   const categories = new Set(payload.categories.map(row => row.id))
+  if (payload.templates?.some(row => !categories.has(row.categoryId)) ||
+      payload.drafts?.some(row => row.input.categoryId && !categories.has(row.input.categoryId))) invalid()
   const skills = new Set(payload.skills.map(row => row.id))
   const joins = new Set(payload.entrySkills.map(rowKey))
   for (const rows of [payload.entrySkills, payload.evidence]) {
@@ -132,8 +146,8 @@ export function validatePayload(value: unknown): BackupPayload {
 export type BackupScope = { full: boolean; category: string; skill: string; project: string; from: string; to: string; entries: string[]; includeGoals?: boolean }
 
 export function selectBackup(data: WorkspaceData, scope: BackupScope, exportedAt = new Date().toISOString()): BackupPayload {
-  const meta = { schemaVersion: 2 as const, backupId: crypto.randomUUID(), exportedAt }
-  if (scope.full) return { ...data, ...meta }
+  const meta = { schemaVersion: 3 as const, backupId: crypto.randomUUID(), exportedAt }
+  if (scope.full) return { ...data, drafts: data.drafts ?? [], templates: data.templates ?? [], ...meta }
   if (!scope.category && !scope.skill && !scope.project && !scope.from && !scope.to && !scope.entries.length) {
     invalid('Choose a filter or an individual entry for a selective backup. To back up everything, choose Full workspace.')
   }
@@ -152,7 +166,7 @@ export function selectBackup(data: WorkspaceData, scope: BackupScope, exportedAt
   const categoryIds = new Set(entries.map(row => row.categoryId))
   const entrySkills = data.entrySkills.filter(row => entryIds.has(row.entryId))
   const skillIds = new Set(entrySkills.map(row => row.skillId))
-  return { ...meta, profiles: [], entries, entrySkills, categories: data.categories.filter(row => categoryIds.has(row.id)),
+  return { ...meta, drafts: [], templates: [], profiles: [], entries, entrySkills, categories: data.categories.filter(row => categoryIds.has(row.id)),
     skills: data.skills.filter(row => skillIds.has(row.id)), evidence: data.evidence.filter(row => entryIds.has(row.entryId)),
     entryLinks: data.entryLinks.filter(row => entryIds.has(row.fromId) && entryIds.has(row.toId)),
     goals: scope.includeGoals ? data.goals.filter(row => row.entryIds.length > 0 && row.entryIds.every(id => entryIds.has(id)) &&

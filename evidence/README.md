@@ -11,6 +11,8 @@
 | Ship | Release reference, synthetic demo, smoke checks and known limits | Pending |
 | Automate | Workflow definition, trigger, real run reference and outcome | Pending |
 
+[Enhancement E0](enhancements/e0/README.md) records the post-Document audit, local preview captures and planning baseline before Ship. [Enhancement E1](enhancements/e1/README.md) records the approved scope, implementation, local verification and before-and-after captures.
+
 Use one folder named for each stage when it has evidence. Give sessions a date, purpose, Codex surface, exact model and reasoning effort if visible, requested task, observable actions, outputs and validation. Note practical reasons for model choices when a choice was actually made. Use commit or run references when available. Preserve decisions as concise rationale rather than private reasoning. Keep participant data, real diary content and secrets outside committed evidence. Use synthetic examples and redacted captures for judging.
 
 ## Capability usage

@@ -10,6 +10,7 @@ export interface RestoreLine {
 export interface RestorePlan {
   lines: RestoreLine[]
   writes: { table: WorkspaceTable; row: WorkspaceRow }[]
+  consumedDrafts: string[]
   source: string
   error?: string
 }
@@ -25,14 +26,14 @@ function sameRow(left: WorkspaceRow, right: WorkspaceRow) {
 export const workspaceSignature = (data: WorkspaceData) => JSON.stringify(tables.map(table => data[table]))
 
 export function planRestore(existing: WorkspaceData, incoming: BackupPayload, choices: Choices = {}): RestorePlan {
-  const maps = Object.fromEntries(tables.map(table => [table, new Map<string, WorkspaceRow>(existing[table].map(row => [rowKey(row), row]))])) as Record<WorkspaceTable, Map<string, WorkspaceRow>>
+  const maps = Object.fromEntries(tables.map(table => [table, new Map<string, WorkspaceRow>((existing[table] ?? []).map(row => [rowKey(row), row]))])) as Record<WorkspaceTable, Map<string, WorkspaceRow>>
   const lines: RestoreLine[] = []
   const writes: RestorePlan['writes'] = []
   const categoryMap = new Map<string, string>()
   const skillMap = new Map<string, string>()
   const unavailable = new Set<string>()
   const title = (row: WorkspaceRow, table: WorkspaceTable) => 'title' in row ? row.title : 'label' in row ? row.label :
-    'displayName' in row ? row.displayName || 'Local profile' : table === 'entrySkills' ? 'Skill association' : 'Record relationship'
+    'displayName' in row ? row.displayName || 'Local profile' : 'input' in row ? row.input.title || 'Untitled draft' : table === 'entrySkills' ? 'Skill association' : 'Record relationship'
 
   function compare(table: WorkspaceTable, original: WorkspaceRow, row: WorkspaceRow, dependencyBlocked = false, hardConflict?: string) {
     const key = identity(table, original)
@@ -70,8 +71,8 @@ export function planRestore(existing: WorkspaceData, incoming: BackupPayload, ch
   for (const row of incoming.profiles) compare('profiles', row, row)
   for (const table of ['categories', 'skills'] as const) {
     const mapped = table === 'categories' ? categoryMap : skillMap
-    const names = new Map(existing[table].map(row => [row.nameKey, row.id]))
-    const localRows = new Map(existing[table].map(row => [row.id, row]))
+    const names = new Map((existing[table] ?? []).map(row => [row.nameKey, row.id]))
+    const localRows = new Map((existing[table] ?? []).map(row => [row.id, row]))
     const targetCounts = new Map<string, number>()
     for (const row of incoming[table]) {
       const target = maps[table].has(row.id) ? row.id : names.get(row.nameKey) ?? row.id
@@ -104,14 +105,29 @@ export function planRestore(existing: WorkspaceData, incoming: BackupPayload, ch
   for (const row of incoming.goals) compare('goals', row, { ...row, skillIds: [...new Set(row.skillIds.map(id => skillMap.get(id)!))] },
     row.entryIds.some(id => isBlocked('entries', id)) || row.skillIds.some(id => isBlocked('skills', id)))
 
+  const consumedDrafts = [...maps.drafts.keys()].filter(id => maps.entries.has(id))
+  for (const id of consumedDrafts) maps.drafts.delete(id)
+  for (const row of incoming.drafts ?? []) {
+    const category = row.input.categoryId
+    compare('drafts', row, { ...row, input: { ...row.input, categoryId: category ? categoryMap.get(category)! : '' } },
+      Boolean(category && isBlocked('categories', category)), maps.entries.has(row.id) ? 'This draft has already been completed.' : undefined)
+  }
+  const templateNames = new Map((existing.templates ?? []).map(row => [row.nameKey, row.id]))
+  for (const row of incoming.templates ?? []) {
+    const target = templateNames.get(row.nameKey)
+    const id = maps.templates.has(row.id) ? row.id : target ?? row.id
+    compare('templates', row, { ...row, id, categoryId: categoryMap.get(row.categoryId)! }, isBlocked('categories', row.categoryId),
+      target && target !== id ? 'Another local template has this name.' : undefined)
+  }
+
   let error: string | undefined
   try {
     validatePayload({
-      schemaVersion: incoming.schemaVersion, backupId: incoming.backupId, exportedAt: incoming.exportedAt,
+      schemaVersion: 3, backupId: incoming.backupId, exportedAt: incoming.exportedAt,
       ...Object.fromEntries(tables.map(table => [table, [...maps[table].values()]])),
     })
   } catch { error = 'These choices would leave an invalid or unsupported workspace. Keep the affected local records together, or import their supporting records together.' }
-  return { lines, writes, source: workspaceSignature(existing), error }
+  return { lines, writes, consumedDrafts, source: workspaceSignature(existing), error }
 }
 
 export function actionCounts(plan: RestorePlan) {

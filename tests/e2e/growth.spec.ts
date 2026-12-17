@@ -6,8 +6,12 @@ test('career growth workflows work offline and update from local records', async
   await expect(page.getByText('Ready offline')).toBeVisible()
   await context.setOffline(true)
   await page.reload()
+  const openWorkspace = async (name: string) => {
+    await page.getByRole('navigation', { name: 'Mobile navigation' }).getByRole('button', { name: 'More' }).click()
+    await page.getByRole('dialog').getByRole('link', { name, exact: true }).click()
+  }
 
-  await page.getByRole('link', { name: 'Calendar', exact: true }).click()
+  await openWorkspace('Calendar')
   await page.getByLabel('Month', { exact: true }).fill('2024-02')
   await page.getByRole('button', { name: '2024-02-28, 0 activities', exact: true }).first().press('ArrowRight')
   await expect(page.getByRole('button', { name: '2024-02-29, 0 activities', exact: true }).first()).toBeFocused()
@@ -22,11 +26,11 @@ test('career growth workflows work offline and update from local records', async
   await page.getByRole('button', { name: 'Save entry' }).click()
   await expect(page.getByRole('button', { name: '2024-02-29, 1 activity', exact: true })).toHaveCount(2)
 
-  await page.getByRole('link', { name: 'Growth', exact: true }).click()
+  await openWorkspace('Growth')
   await page.getByRole('combobox', { name: 'Period' }).selectOption('all')
   await expect(page.getByText('1.5 h', { exact: true }).first()).toBeVisible()
 
-  await page.getByRole('link', { name: 'Skills', exact: true }).click()
+  await openWorkspace('Skills')
   await page.getByRole('button', { name: 'Add skill', exact: true }).click()
   await page.getByLabel('Skill name').fill('Keyboard design')
   await page.getByLabel('Group', { exact: true }).fill('Design')
@@ -37,13 +41,13 @@ test('career growth workflows work offline and update from local records', async
   await page.getByRole('button', { name: 'Save association' }).click()
   await expect(page.getByText('Evidence: Fictional worksheet')).toBeVisible()
 
-  await page.getByRole('link', { name: 'Knowledge map' }).click()
+  await openWorkspace('Knowledge map')
   await page.getByRole('combobox', { name: 'Focus node' }).selectOption({ label: 'Keyboard design · Skill' })
   await expect(page.getByRole('button', { name: /Fictional workshop/ }).first()).toBeVisible()
   await page.getByRole('button', { name: 'Zoom in' }).click()
   await expect(page.getByText('125%')).toBeVisible()
 
-  await page.getByRole('link', { name: 'Goals', exact: true }).click()
+  await openWorkspace('Goals')
   await page.getByRole('button', { name: 'New goal' }).click()
   await page.getByLabel('Goal title').fill('Finish fictional training')
   await page.getByRole('button', { name: 'Add milestone' }).click()
@@ -58,7 +62,7 @@ test('career growth workflows work offline and update from local records', async
   await page.reload()
   await expect(page.getByText('Completed', { exact: true })).toBeVisible()
 
-  await page.getByRole('link', { name: 'Search', exact: true }).click()
+  await openWorkspace('Search')
   await page.getByRole('searchbox', { name: 'Search records' }).fill('keyboard walkthrough')
   await page.getByRole('combobox', { name: 'Skill', exact: true }).selectOption({ label: 'Keyboard design' })
   await expect(page.getByRole('status').filter({ hasText: '1 matching records' })).toBeVisible()

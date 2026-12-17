@@ -1,6 +1,7 @@
 # CareerDiary contributor instructions
 
-- Stage 06 covers documentation. Wait for owner approval before Stage 07 Ship. Keep the intended Vercel deployment static over HTTPS.
+- [Enhancement E0](docs/enhancements/EXISTING_APPLICATION_AUDIT.md) covers audit and planning after Document. Wait for owner approval before implementation or Ship. Keep Vercel static over HTTPS.
+- Keep the diary authoritative. Planned time and drafts never count as activity. Preserve archive compatibility, erasure and offline access for every new store. Exclude focus timers and full revision history.
 - Keep the lifecycle in this order: Understand, Plan, Build, Test, Review, Document, Ship, Automate. Update the evidence index as artifacts are produced.
 - Keep diary content on-device by default. Any outbound content flow, account requirement, telemetry or new sync design requires an explicit product decision.
 - Use fictional diary data for demos and validation. Keep real diary content, secrets, raw interviews and identifying participant information out of Git, Codex inputs and submission artifacts.

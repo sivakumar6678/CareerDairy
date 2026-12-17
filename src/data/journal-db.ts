@@ -5,9 +5,10 @@ import {
   type Evidence, type JournalEntry, type Profile, type ProfileInput, type Settings, type Skill,
 } from '../domain/journal'
 import type { SkillStage } from '../domain/journal'
+import { validateTemplate, type Draft, type Template } from '../domain/capture'
 import type { Goal, GoalInput } from '../domain/growth'
 
-const schemaVersion = 2
+const schemaVersion = 3
 const certification: Category = { id: 'certifications', nameKey: 'certifications', label: 'Certifications', builtIn: true }
 export const initialCategories = [...builtInCategories, certification]
 const legacyStores = {
@@ -37,15 +38,18 @@ export class JournalDb extends Dexie {
   entryLinks!: Table<EntryLink, [string, EntryLink['kind'], string]>
   settings!: EntityTable<Settings, 'id'>
   goals!: EntityTable<Goal, 'id'>
+  templates!: EntityTable<Template, 'id'>
+  drafts!: EntityTable<Draft, 'id'>
   private obsolete = false
 
   constructor(name = 'CareerDiary') {
     super(name)
     this.version(1).stores(legacyStores)
-    this.version(schemaVersion).stores({ goals: 'id,target' }).upgrade(async tx => {
+    this.version(2).stores({ goals: 'id,target' }).upgrade(async tx => {
       const categories = tx.table<Category, string>('categories')
       if (!await categories.where('nameKey').equals(certification.nameKey).first()) await categories.add(certification)
     })
+    this.version(schemaVersion).stores({ templates: 'id,&nameKey', drafts: 'id,updatedAt' })
     this.on('populate', () => this.categories.bulkAdd(initialCategories))
     this.on('versionchange', () => {
       this.obsolete = true
@@ -117,11 +121,64 @@ export class JournalRepository {
     })
   }
 
-  async saveEntry(input: EntryInput, editing?: Pick<Entry, 'id' | 'revision'>) {
+  async captureLibrary() {
+    await this.db.ready()
+    return this.db.transaction('r', [this.db.drafts, this.db.templates], async () => ({
+      drafts: await this.db.drafts.orderBy('updatedAt').reverse().toArray(),
+      templates: await this.db.templates.toArray(),
+    }))
+  }
+
+  async saveDraft(id: string, input: EntryInput, epoch?: string) {
+    await this.db.ready()
+    return this.db.transaction('rw', [this.db.settings, this.db.drafts, this.db.entries], async () => {
+      await this.checkCaptureEpoch(epoch)
+      if (await this.db.entries.get(id)) throw new JournalError('This draft has already been completed.')
+      await this.db.drafts.put({ id, input, updatedAt: new Date().toISOString() })
+    })
+  }
+
+  async deleteDraft(id: string, epoch?: string) {
+    await this.db.ready()
+    await this.db.transaction('rw', [this.db.settings, this.db.drafts], async () => {
+      await this.checkCaptureEpoch(epoch)
+      await this.db.drafts.delete(id)
+    })
+  }
+
+  async saveTemplate(template: Template, epoch?: string) {
+    const values = validateTemplate(template)
+    await this.db.ready()
+    await this.db.transaction('rw', [this.db.settings, this.db.templates, this.db.categories], async () => {
+      await this.checkCaptureEpoch(epoch)
+      if (!await this.db.categories.get(values.categoryId)) throw new JournalError('Choose a category.')
+      const existing = await this.db.templates.where('nameKey').equals(values.nameKey).first()
+      if (existing && existing.id !== values.id) throw new JournalError('A template with this name already exists.')
+      await this.db.templates.put(values)
+    })
+  }
+
+  async deleteTemplate(id: string, epoch?: string) {
+    await this.db.ready()
+    await this.db.transaction('rw', [this.db.settings, this.db.templates], async () => {
+      await this.checkCaptureEpoch(epoch)
+      await this.db.templates.delete(id)
+    })
+  }
+
+  private async checkCaptureEpoch(epoch?: string) {
+    if ((await this.db.settings.get('local'))?.workspaceEpoch !== epoch) throw new JournalError('The workspace was cleared.')
+  }
+
+  async saveEntry(input: EntryInput, editing?: Pick<Entry, 'id' | 'revision'>, capture?: { id: string; epoch?: string }) {
     const values = validateEntry(input)
     await this.db.ready()
     const { categories, entries, skills, entrySkills, evidence } = this.db
-    return this.db.transaction('rw', [categories, entries, skills, entrySkills, evidence], async () => {
+    return this.db.transaction('rw', [categories, entries, skills, entrySkills, evidence, this.db.drafts, this.db.settings], async () => {
+      if (capture) {
+        await this.checkCaptureEpoch(capture.epoch)
+        if (await entries.get(capture.id)) return capture.id
+      }
       const existing = editing ? await entries.get(editing.id) : undefined
       if (editing && existing?.revision !== editing.revision) {
         throw new JournalError('This entry changed in another tab. Close the editor and reopen it before saving.')
@@ -136,7 +193,7 @@ export class JournalRepository {
         throw new JournalError('Choose a category.')
       }
 
-      const id = existing?.id ?? crypto.randomUUID()
+      const id = existing?.id ?? capture?.id ?? crypto.randomUUID()
       const now = new Date().toISOString()
       const oldEvidence = new Map((await evidence.where('entryId').equals(id).toArray()).map(row => [row.id, row]))
       const assignments: EntrySkill[] = []
@@ -173,6 +230,7 @@ export class JournalRepository {
       await evidence.where('entryId').equals(id).delete()
       await entrySkills.bulkAdd(assignments)
       await evidence.bulkAdd(references)
+      if (capture) await this.db.drafts.delete(capture.id)
       return id
     })
   }

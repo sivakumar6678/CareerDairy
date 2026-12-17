@@ -54,7 +54,7 @@ test('relationships are directional where applicable and workspace deletion clea
     expect(goalState((await db.goals.get(goal))!, '2026-12-14')).toBe('Overdue')
     await backups.clearWorkspace()
     const actual = await backups.snapshot()
-    expect(actual).toEqual({ ...empty, categories: [...initialCategories].sort((a, b) => a.id.localeCompare(b.id)) })
+    expect(actual).toEqual({ ...empty, categories: [...initialCategories].sort((a, b) => a.id.localeCompare(b.id)), drafts: [], templates: [] })
     expect(await db.settings.get('local')).toEqual({ id: 'local', workspaceEpoch: expect.any(String) })
   } finally { await db.delete() }
 })

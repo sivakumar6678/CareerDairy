@@ -72,7 +72,7 @@ describe('backup security', () => {
 
   it('validates unsupported schemas, legacy migration, unknown keys, duplicates and dangling references', async () => {
     const { payload } = await seeded()
-    const { goals: _goals, ...legacy } = payload
+    const { goals: _goals, drafts: _drafts, templates: _templates, ...legacy } = payload
     expect(validatePayload({ ...legacy, schemaVersion: 1 })).toMatchObject({ schemaVersion: 2, goals: [] })
     expect(() => validatePayload({ ...payload, schemaVersion: 99 })).toThrow('unsupported')
     expect(() => validatePayload({ ...payload, unexpected: 42 })).toThrow('invalid')

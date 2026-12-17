@@ -119,7 +119,7 @@ export function BackupView({ data }: { data: Snapshot }) {
         </fieldset>
         {preview && <form className="ownership-fields" onSubmit={exportFile}>
           <p>Snapshot created <time dateTime={preview.exportedAt}>{new Date(preview.exportedAt).toLocaleString()}</time> · Schema {preview.schemaVersion}</p>
-          <ul className="insight-list">{tables.map(table => <li key={table}>{table}: {preview[table].length}</li>)}</ul>
+          <ul className="insight-list">{tables.map(table => <li key={table}>{table}: {preview[table]?.length ?? 0}</li>)}</ul>
           <details onToggle={event => setPreviewDetails(event.currentTarget.open)}><summary>Inspect the exact backup content</summary>
             {previewDetails && <pre className="ownership-preview">{JSON.stringify(preview, null, 2)}</pre>}</details>
           <label>Backup password<input type={showPassword ? 'text' : 'password'} autoComplete="new-password" required value={password} onChange={event => setPassword(event.target.value)} /></label>
@@ -142,7 +142,7 @@ export function BackupView({ data }: { data: Snapshot }) {
           <button className="button primary" disabled={Boolean(busy)}>Unlock backup</button>
         </form>}
         {incoming && plan && counts && <>
-          <h3>Restore preview</h3><p>Created {new Date(incoming.exportedAt).toLocaleString()} · Compatible schema {incoming.schemaVersion}</p>
+          <h3>Restore preview</h3>{plan && plan.consumedDrafts.length > 0 && <p>Restoring completed entries will replace {plan.consumedDrafts.length} matching unfinished drafts.</p>}<p>Created {new Date(incoming.exportedAt).toLocaleString()} · Compatible schema {incoming.schemaVersion}</p>
           <Report counts={counts} />
           {plan.error && <p role="alert" className="error">{plan.error}</p>}
           <details open={plan.lines.some(row => row.conflict) || undefined}><summary>Review individual records and conflicts</summary>

@@ -41,6 +41,7 @@ export class BackupRepository {
         if (table === 'entries' && 'id' in row) written.add(row.id)
         if ('entryId' in row) affected.add(row.entryId)
       }
+      await this.db.drafts.bulkDelete(plan.consumedDrafts)
       for (const id of affected) {
         if (!written.has(id)) await this.db.entries.where('id').equals(id).modify(row => { row.revision++ })
       }

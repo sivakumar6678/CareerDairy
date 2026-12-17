@@ -15,6 +15,12 @@ flowchart LR
 
 Vite builds to `dist`. [Vercel configuration](../vercel.json) specifies proposed static-host headers. A stable HTTPS origin is required for the intended release. Chrome preview verifies local behavior; actual host, device and browser checks remain open.
 
+## Experience and capture
+
+The shell groups the existing hash routes and adds Home and Templates and drafts. The fixed mobile bar leads to Home, Diary and Capture directly and opens a native dialog for the other workspaces. Planner is labeled as planned. Theme preferences are read before the React tree renders. CSS resolves the system preference and chart colors at the document level.
+
+A single journal editor supports quick and detailed modes. Built-in templates map prompts to existing journal fields. Custom templates seed the same input object. Draft autosave writes to a separate Dexie table and the capture transaction uses the draft ID as its stable entry key. Journal views subscribe to completed records only. Draft conversion writes the entry and its associations and removes the draft in the same transaction.
+
 ## Entry creation
 
 ```mermaid

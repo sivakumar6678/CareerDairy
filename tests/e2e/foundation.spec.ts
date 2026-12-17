@@ -59,7 +59,7 @@ test('mobile profile and rich journal fields survive reload', async ({ page }) =
   await expect(page.getByText('Profile saved on this device.')).toBeVisible()
   await page.reload()
   await expect(page.getByLabel('Display name')).toHaveValue('Fictional Graduate')
-  await page.getByRole('link', { name: 'Journal', exact: true }).click()
+  await page.getByRole('link', { name: 'Diary', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Welcome to CareerDiary' })).toHaveCount(0)
   await page.getByRole('button', { name: 'New entry' }).click()
   await page.getByLabel('Title').fill('Fictional skill practice')
